@@ -1,0 +1,49 @@
+# 이 저장소의 공개 화면(GitHub Pages)에 「90. Best Practice」의 결과 화면을 올립니다.
+# 템플릿으로 만든 저장소에서는 실행되지 않습니다. 지워도 실습에는 지장이 없습니다.
+name: Publish the best practice screen
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "90. Best Practice/07. 전달/표준 1턴 프롬프트의 결과/표준 1턴 프롬프트의 결과.html"
+      - ".github/workflows/publish-screen.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'zenit9hub/ai-ux-prototyping-collab-lab' && github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Collect the screen
+        run: |
+          mkdir _site
+          cp "90. Best Practice/07. 전달/표준 1턴 프롬프트의 결과/표준 1턴 프롬프트의 결과.html" _site/index.html
+
+      - name: Upload the screen
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

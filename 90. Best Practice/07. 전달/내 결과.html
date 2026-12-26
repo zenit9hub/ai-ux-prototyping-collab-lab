@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIoT Operations</title>
+<style>
+:root{--teal:#0F4A4F;--teal2:#22636A;--menu:#D3E4E4;--ink:#17212B;--sec:#55616D;--page:#F5F6F7;--sel:#E9ECEF;--line:#DFE3E6;--res:#7C8792}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/20px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--page);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+small{font-size:13px;line-height:18px;color:var(--sec)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{display:grid;grid-template-columns:216px minmax(0,1fr);height:100vh;overflow:hidden}
+/* menu */
+.menu{background:var(--teal);color:var(--menu);padding:16px 12px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px}
+.brand b{display:block;font-size:15px;font-weight:600;line-height:20px}
+.brand span{font-size:13px;line-height:18px}
+.menu nav{display:flex;flex-direction:column;gap:2px}
+.menu nav button{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:6px;width:100%;font-weight:500;color:var(--menu)}
+.menu nav button:hover{background:rgba(255,255,255,.07)}
+.menu nav button.on{background:var(--teal2)}
+.menu nav .cnt{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap}
+.menu :focus-visible{outline-color:var(--menu);outline-offset:-2px}
+/* frame */
+.right{display:grid;grid-template-rows:56px minmax(0,1fr);min-width:0;height:100vh}
+.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:relative;z-index:30}
+.top .time{display:flex;align-items:center;gap:8px;color:var(--sec)}
+.top .time b{color:var(--ink);font-weight:600}
+.top .rt{display:flex;align-items:center;gap:12px}
+.rolebtn{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:6px;border:1px solid transparent}
+.rolebtn:hover,.rolebtn[aria-expanded=true]{background:var(--sel)}
+.rolebtn b{font-weight:600}
+.rolebtn small{margin-left:2px}
+.pop{position:absolute;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(23,33,43,.14);padding:8px;z-index:40}
+.pop.role{top:52px;right:24px;width:300px}
+.pop h3{font-size:13px;line-height:18px;font-weight:500;color:var(--sec);padding:8px 10px 4px}
+.pop .opt{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border-radius:6px}
+.pop .opt:hover:not(:disabled){background:var(--page)}
+.pop .opt[aria-checked=true]{background:var(--sel)}
+.pop .opt span{flex:1}
+.pop .opt small{display:block}
+.pop .opt:disabled{color:var(--sec);cursor:not-allowed}
+.pop hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.main{overflow:auto;padding:20px 24px 24px;min-width:0}
+/* type and modules */
+h1{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:16px;line-height:24px;font-weight:600}
+h3{font-size:14px;line-height:20px;font-weight:600}
+.head{display:flex;align-items:center;gap:12px;min-height:36px;margin-bottom:12px;flex-wrap:wrap}
+.head .sp{flex:1}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--sec);border-radius:4px}
+.back:hover{color:var(--ink)}
+.mod{background:#fff;border:1px solid var(--line);border-radius:8px}
+.mod>.mh{display:flex;align-items:baseline;gap:12px;padding:12px 16px 8px}
+.mod>.mh .sp{flex:1}
+.sec{color:var(--sec)}
+.lnk{text-decoration:underline;text-decoration-color:#A9B2BA;text-underline-offset:3px;text-decoration-thickness:1px;border-radius:2px}
+.lnk:hover{text-decoration-color:var(--ink)}
+.dev{white-space:nowrap}
+.dev .lnk{font-weight:500}
+.dev small{margin-left:4px}
+/* buttons and fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;border:1px solid #C5CBD1;background:#fff;font-weight:500;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--page)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover:not(:disabled){background:#0B3B3F}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.ink:hover{background:#000}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+.btn:disabled{background:var(--sel);border-color:var(--sel);color:var(--sec);cursor:not-allowed}
+.btn[aria-pressed=true]{background:var(--sel);border-color:var(--ink)}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px}
+.ib:hover{background:var(--sel)}
+input[type=text],input[type=search],select,textarea{height:36px;border:1px solid #B4BCC4;border-radius:6px;background:#fff;padding:0 10px;width:100%}
+select{appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2355616D' stroke-width='1.6'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 8px center;text-overflow:ellipsis}
+textarea{height:72px;padding:8px 10px;resize:vertical;line-height:20px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0}
+input[type=checkbox],input[type=radio]{width:16px;height:16px;margin:0;accent-color:var(--ink);flex:none}
+.fld{display:block}
+.fld>span{display:block;font-weight:500;margin-bottom:4px}
+.err{color:#B42318;font-size:13px;line-height:18px;margin-top:4px}
+.filters{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.filters select{width:auto;min-width:148px;max-width:240px}
+.filters .search{position:relative;width:260px}
+.filters .search svg{position:absolute;left:10px;top:10px;color:var(--sec);pointer-events:none}
+.filters .search input{padding-left:34px}
+.seg{display:inline-flex;gap:2px;background:#fff;border:1px solid #C5CBD1;border-radius:6px;padding:2px;height:36px}
+.seg button{padding:0 12px;border-radius:4px;font-weight:500;white-space:nowrap;color:var(--sec)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--sel);color:var(--ink)}
+.seg button span{font-weight:400;margin-left:4px}
+/* status */
+.st{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:4px;font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;vertical-align:middle}
+.st.Critical{color:#fff;background:#B42318}
+.st.Offline{color:#fff;background:#4B5563}
+.st.Warning{color:#7A4B00;background:#FFF3D9}
+.st.Normal{color:#55616D}
+.st.una{font-weight:700;border:1.5px solid var(--ink)}
+.st.gray{color:var(--sec);background:var(--sel)}
+.st.way{color:#1F5A8C;background:#E7F0F8}
+.st.done{color:#24663B;padding-left:0}
+.st.open{color:var(--ink);background:#E9ECEF}
+.st.fail{color:#B42318;background:#FDECEA}
+.st.late{color:#7A4B00;padding:0}
+.st.tbc{border:1px dashed #7C8792;color:var(--sec);padding:0 6px;height:22px}
+.sev.Urgent{color:#B42318;font-weight:700}
+.sev.Watch{color:#7A4B00}
+/* tables */
+table{border-collapse:collapse;width:100%}
+table.fix{table-layout:fixed}
+th{font-size:13px;line-height:18px;font-weight:500;color:var(--sec);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid #EBEEF0;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+td small{display:block}
+td .dev small{display:inline}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--page)}
+tr.on td{background:var(--sel)!important}
+th:first-child,td:first-child{padding-left:16px}
+th:last-child,td:last-child{padding-right:16px}
+.num{text-align:right}
+.nw{white-space:nowrap}
+.empty{padding:32px 16px;text-align:center;color:var(--sec)}
+.empty .btn{margin-top:12px;color:var(--ink)}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+/* dashboard */
+.counts{display:flex;align-items:center;gap:8px;margin-left:8px}
+.counts button{display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;font-weight:600;white-space:nowrap}
+.counts button:hover{background:var(--sel)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.rf .ty{font-size:13px;line-height:18px}
+.rf{display:grid;grid-template-columns:90px minmax(0,1fr) 76px 80px 114px;column-gap:12px;align-items:center;padding:6px 16px;border-top:1px solid #EBEEF0;cursor:pointer}
+.rf:hover{background:var(--page)}
+.rf:last-child{border-radius:0 0 8px 8px}
+.rf .l1,.rf .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf .l2{font-size:13px;line-height:18px;color:var(--sec)}
+.rf.big{padding:12px 16px;border-top:1px solid var(--line);align-items:start}
+.rf .l1 :focus-visible{outline-offset:-2px}
+.rf.big .l1,.rf.big .l2{white-space:normal}
+.rf.big .l1{font-size:18px;line-height:26px;font-weight:600}
+.rf.big .ty{font-size:16px;line-height:24px;font-weight:600}
+.rf.big .l1 .lnk{font-weight:600}
+.rf.big .l2{font-size:16px;line-height:24px;color:var(--ink)}
+.rf.big .more{grid-column:2/-1;display:flex;gap:24px;align-items:flex-end;margin-top:10px}
+.rf.big .more div{flex:1;min-width:0}
+.rf.big .more small{display:block}
+.blk{padding:12px 16px}
+.blk+.blk{border-top:1px solid var(--line)}
+.blk .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.blk .bh h2{font-size:14px;line-height:20px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 0}
+.frow p{font-size:13px;line-height:18px;color:var(--sec)}
+.frow+.frow{border-top:1px solid #EBEEF0}
+.mx{margin-top:16px}
+.mx th,.mx td{padding-top:4px;padding-bottom:4px}
+.mx td.c{padding:2px 4px}
+.mx td.c button{display:block;width:100%;height:26px;padding:0 8px;border-radius:4px;font-weight:600}
+.mx td.c button.z{font-weight:400;color:var(--sec)}
+.mx td.c button:hover{background:var(--sel)}
+.mx .mh{padding-bottom:0}
+/* notes */
+.note{display:flex;gap:8px;padding:10px 12px;border-radius:6px;background:var(--page);border:1px solid var(--line)}
+.note svg{margin-top:2px}
+.note.late{color:#7A4B00;background:#fff;margin-bottom:12px;padding:8px 12px;font-weight:500}
+.note+.note{margin-top:8px}
+/* alert body */
+.facts{display:grid;grid-template-columns:104px minmax(0,1fr);gap:9px 12px}
+.facts dt{color:var(--sec);font-size:13px;line-height:20px}
+.facts dd{margin:0}
+.facts dd.k{font-weight:600}
+.dsec{padding:14px 20px;border-top:1px solid var(--line)}
+.dsec>h3{margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row select{flex:1;min-width:0}
+.hist li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:4px 0}
+.hist time{color:var(--sec);font-size:13px;white-space:nowrap}
+.stack>*+*{margin-top:10px}
+.facts.f2{grid-template-columns:104px minmax(0,1fr) 104px minmax(0,1fr)}
+.ab{padding:4px 16px 14px}
+.ab .btn{margin-top:12px}
+/* drawer and modal */
+.drawer{position:fixed;top:56px;right:0;bottom:0;width:416px;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(23,33,43,.12);z-index:20;overflow:auto}
+.drawer.in{animation:sl .16s ease-out}
+@keyframes sl{from{transform:translateX(24px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.drawer.in{animation:none}.spin{animation:none!important}}
+.dh{display:flex;gap:8px;align-items:flex-start;padding:16px 12px 12px 20px;position:sticky;top:0;background:#fff;z-index:1}
+.dh>div{flex:1;min-width:0}
+.dh .ttl{font-size:18px;line-height:26px;font-weight:600}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.pick{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.pick+.pick{margin-top:8px}
+.pick input{margin-top:2px}
+.pick:hover{background:var(--page)}
+.pick.on{background:var(--sel);border-color:var(--ink)}
+.pick b{display:block;font-weight:600}
+.pick small{display:block}
+.pick.off{cursor:not-allowed}
+.steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.steps i{width:16px;height:1px;background:#B4BCC4}
+.steps .st.next{color:var(--sec);background:#fff;border:1px solid var(--line)}
+.spin{animation:sp 1.1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.veil{position:fixed;inset:0;background:rgba(23,33,43,.45);z-index:50;display:grid;place-items:center}
+.modal{width:840px;max-height:calc(100vh - 64px);background:#fff;border-radius:10px;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(23,33,43,.3)}
+.modal .mhd{display:flex;align-items:flex-start;padding:18px 16px 12px 24px}
+.modal .mhd>div{flex:1}
+.modal .mhd .ttl{font-size:18px;line-height:26px;font-weight:600}
+.modal .wz{display:flex;gap:8px;padding:0 24px 14px;border-bottom:1px solid var(--line)}
+.modal .wz span{display:inline-flex;height:28px;align-items:center;padding:0 10px;border-radius:4px;color:var(--sec);font-size:13px}
+.modal .wz span.on{background:var(--sel);color:var(--ink);font-weight:600}
+.modal .bd{padding:16px 24px;overflow:auto;flex:1}
+.modal .ft{display:flex;gap:8px;align-items:center;padding:14px 24px;border-top:1px solid var(--line)}
+.modal .ft .sp{flex:1}
+.modal td{vertical-align:top}
+.modal td:first-child,.modal th:first-child{padding-left:8px}
+/* charts */
+.chart{position:relative;padding:0 16px 12px}
+.chart svg{overflow:visible;width:100%}
+.chart text{font-size:13px;fill:#55616D}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:4px;padding:4px 8px;font-size:13px;line-height:18px;white-space:nowrap;display:none}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--sec)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tot>div{padding:14px 16px}
+.tot>div+div{border-left:1px solid var(--line)}
+.tot b.n{font-size:24px;line-height:32px;font-weight:600;margin-right:6px}
+.gap{margin-top:16px}
+.info{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;padding:16px}
+.info dt{color:var(--sec)}
+.info dd{margin:0}
+.full{display:grid;place-items:center;height:70vh;text-align:center}
+.full svg{margin:0 auto 12px;color:var(--sec)}
+.full p{color:var(--sec);margin:6px 0 16px}
+.setgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.main[data-screen=dashboard]{padding-bottom:16px}
+.main[data-screen=settings]{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.fixt{flex:none;padding:20px 24px 12px;border-bottom:1px solid var(--line)}
+.sbody{flex:1;min-height:0;overflow:auto;padding:16px 24px 24px}
+.savetxt{font-weight:500}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script>
+'use strict';
+/* ---------- time: all records are in March 2027, minutes since Mar 0 ---------- */
+const T=(d,hm)=>{const [h,m]=hm.split(':').map(Number);return d*1440+h*60+m};
+const NOW=T(12,'14:30'),TODAY=12,LATE=T(12,'13:45');
+const dayOf=t=>Math.floor(t/1440);
+const hm=t=>{const m=t%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const md=t=>'Mar '+dayOf(t);
+const when=t=>dayOf(t)===TODAY?hm(t):md(t)+' '+hm(t);
+const span=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');
+const ago=t=>span(NOW-t);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* ---------- data ---------- */
+const ROLES=['Operations Manager','Field Engineer','System Administrator'];
+const ROLE_PREF={'Operations Manager':'Ops Manager A','Field Engineer':'Engineer A','System Administrator':'Admin A'};
+const STATUSES=['Critical','Offline','Warning','Normal'];
+const RANK={Critical:0,Offline:1,Warning:2,Normal:3};
+const GROUPS={
+ GW:{name:'Gateways',metric:'Signal',unit:'%',dec:0,avail:['3.3.0']},
+ ENV:{name:'Environment sensors',metric:'Temperature',unit:'°C',dec:1,avail:['1.9.0','1.8.1']},
+ PWR:{name:'Power meters',metric:'Power',unit:' kW',dec:1,avail:['2.5.0','2.4.2']},
+ CAM:{name:'Edge cameras',metric:'Frame rate',unit:' fps',dec:0,avail:['5.1.1','5.1.0']}};
+const COMMANDS={
+ restart:{name:'Restart device',impact:'Readings stop while it restarts.'},
+ latest:{name:'Request latest reading',impact:'Nothing stops. Only the data time changes.'},
+ selftest:{name:'Run self-test',impact:'Keeps running. Readings may arrive late.'}};
+const NEXT_CONN='Check power and connection on site, then send again',NEXT_FILE='Send the same version again';
+const R_CONN='Could not connect to the device',R_FILE='Could not verify the install file';
+const nextFor=r=>r===R_FILE?NEXT_FILE:NEXT_CONN;
+
+const S={
+ people:[{n:'Ops Manager A',role:ROLES[0]},{n:'Engineer A',role:ROLES[1]},{n:'Engineer B',role:ROLES[1]},{n:'Admin A',role:ROLES[2]}],
+ sites:[{k:'A',name:'Alpha Office',contact:'Alpha site contact, ext. 101'},{k:'B',name:'Bravo Warehouse',contact:'Bravo site contact, ext. 102'},
+  {k:'C',name:'Charlie Workshop',contact:'Charlie site contact, ext. 103'},{k:'D',name:'Delta Depot',contact:'Delta site contact, ext. 104'}],
+ devices:[],alerts:[],commands:[],deployments:[],log:[],seq:1000,
+ sev:{'High temperature':'Urgent','Temperature rising':'Watch','High power load':'Urgent','Power load rising':'Watch','No data received':'Urgent','Weak signal':'Watch','Low frame rate':'Watch'}
+};
+const dv=(id,name,loc,val,fw,o={})=>S.devices.push(Object.assign({id,name,loc,val,fw,group:id.split('-')[0],site:id.split('-')[1],status:'Normal',dt:T(12,'14:29'),off:null,delayed:false,fresh:false,base:null},o));
+const off=t=>({status:'Offline',off:T(12,t),dt:T(12,t)});
+dv('GW-A','Office gateway','IT closet',92,'3.3.0');
+dv('ENV-A','Server room sensor','Rack 2',33.5,'1.8.0',{status:'Warning',base:26.4});
+dv('PWR-A','Office power meter','Main panel',6.2,'2.4.1');
+dv('CAM-A','Lobby camera','Front desk',30,'5.1.0');
+dv('GW-B','Warehouse gateway','Mezzanine',88,'3.3.0');
+dv('ENV-B','Battery room sensor','Aisle 2',47.2,'1.8.0',{status:'Critical',base:28.6});
+dv('PWR-B','Warehouse power meter','Panel B',7.1,'2.4.1');
+dv('CAM-B','Loading bay camera','Bay 3',9,'5.1.0',{status:'Warning',base:30});
+dv('GW-C','Workshop gateway','Tool store',90,'3.3.0');
+dv('ENV-C','Paint booth sensor','Booth 1',22.4,'1.9.0');
+dv('PWR-C','Milling line meter','Line 1',18.4,'2.4.1',{status:'Critical',base:11.3});
+dv('CAM-C','Assembly camera','Line 2',28,'5.0.2',off('13:05'));
+dv('GW-D','Depot gateway','Gate office',41,'3.3.0',{status:'Warning',base:86});
+dv('ENV-D','Fuel store sensor','Tank 1',21.9,'1.8.0',{delayed:true,dt:LATE});
+dv('PWR-D','Charger meter','Charger 5',5.8,'2.4.1',off('11:40'));
+dv('CAM-D','Yard camera','North mast',29,'5.1.0');
+const D=id=>S.devices.find(d=>d.id===id);
+const siteName=k=>S.sites.find(s=>s.k===k).name;
+
+/* own: the follow-up this row is about. Only commands and installs have a result */
+function log(t,who,devs,text,ref,own=null,seq=0){S.log.push({t,who,devs,text,ref,own,result:null,seq,ord:S.log.length})}
+const OM='Ops Manager A';
+/* resolved alerts AL-01 to AL-24 */
+(function(){
+ const per={A:[1,0,0,1,2,1],B:[0,1,3,1,1,0],C:[0,2,1,3,0,1],D:[1,0,0,0,3,2]},rot={A:0,B:0,C:0,D:0};
+ const kind=[['GW','Weak signal','Tightened the antenna'],['ENV','Temperature rising','Cleaned the air filter'],['PWR','Power load rising','Moved one machine start'],['CAM','Low frame rate','Reset the video stream']];
+ let n=1;
+ for(let i=0;i<6;i++){let k=0;for(const s of 'ABCD')for(let j=0;j<per[s][i];j++){
+  const [g,msg,note]=kind[rot[s]++%4],t=(6+i)*1440+(9+k++)*60,who=(s==='A'||s==='D')?'Engineer A':'Engineer B';
+  addAlert({id:'AL-'+String(n++).padStart(2,'0'),dev:g+'-'+s,type:msg,sev:'Watch',t,state:'Resolved',owner:who,note,resolvedAt:t+60});
+ }}
+})();
+function addAlert(a){
+ a.hist=[{t:a.t,text:'Alert raised'}];const ref={k:'alert',id:a.id};
+ if(a.state!=='Unassigned'){a.hist.push({t:a.t+5,text:'Assigned to '+a.owner+' by '+OM});log(a.t+5,OM,[a.dev],'Assigned to '+a.owner,ref)}
+ if(a.state==='In progress'||a.state==='Resolved'){a.hist.push({t:a.t+10,text:'Work started by '+a.owner});log(a.t+10,a.owner,[a.dev],'Work started',ref)}
+ if(a.state==='Resolved'){a.hist.push({t:a.resolvedAt,text:'Resolved by '+a.owner+': '+a.note});log(a.resolvedAt,a.owner,[a.dev],'Resolved: '+a.note,ref)}
+ S.alerts.push(a);
+}
+[['AL-25','CAM-B','Watch','Low frame rate','09:15','Assigned','Engineer B','Fast movement may be missed','May have started with 5.1.0','Install 5.1.1 and compare'],
+ ['AL-26','GW-D','Watch','Weak signal','11:20','In progress','Engineer A','Depot data arrives late or stops','Antenna may be loose or blocked','Check the antenna on site'],
+ ['AL-27','PWR-D','Urgent','No data received','11:45','In progress','Engineer A','Charging load is not measured','Weak depot gateway may have cut the link','Fix the gateway signal, then check the meter'],
+ ['AL-28','CAM-C','Urgent','No data received','13:10','Unassigned',null,'No view of the assembly line','Connection may be unstable, as on Mar 11','Check power and cable on site'],
+ ['AL-29','PWR-C','Urgent','High power load','13:58','Assigned','Engineer B','Breaker may trip and stop the line','Two machines may be starting together','Ask the workshop to stagger starts'],
+ ['AL-30','ENV-A','Watch','Temperature rising','14:02','Unassigned',null,'Servers may shut down','Air conditioning may be weak','Check the air conditioning'],
+ ['AL-31','ENV-B','Urgent','High temperature','14:12','Unassigned',null,'Batteries may overheat','Ventilation may have stopped','Ask the site to check ventilation now']
+].forEach(([id,dev,sev,type,t,state,owner,impact,cause,next])=>addAlert({id,dev,sev,type,t:T(12,t),state,owner,impact,cause,next}));
+
+const cmd=(id,dev,type,t,status,reason)=>S.commands.push({id,dev,type,t,by:'Engineer A',status,reason:reason||null,fu:null,retry:null,seq:0});
+cmd('CMD-01','CAM-A','restart',T(10,'10:30'),'Succeeded');
+cmd('CMD-02','GW-A','restart',T(11,'09:30'),'Succeeded');
+cmd('CMD-03','GW-D','selftest',T(12,'11:40'),'Succeeded');
+cmd('CMD-04','PWR-D','restart',T(12,'12:05'),'Failed',R_CONN);
+
+const it=(dev,status,start,finish,reason,fu)=>({dev,status,start,finish,reason:reason||null,fu:fu||null,seq:0});
+S.deployments.push(
+ {id:'DP-01',group:'GW',ver:'3.3.0',by:'Admin A',t:T(9,'10:00'),items:['A','B','C','D'].map((s,i)=>it('GW-'+s,'Succeeded',null,T(9,'10:06')+i*6))},
+ {id:'DP-02',group:'CAM',ver:'5.1.0',by:'Admin A',t:T(11,'15:00'),items:['A','B','C','D'].map((s,i)=>s==='C'
+   ?it('CAM-C','Failed',null,T(11,'15:24'),'Connection lost during install',{what:'Reinstall during the next site visit',who:'Engineer B',by:'Engineer B',t:T(11,'15:40'),state:'Open'})
+   :it('CAM-'+s,'Succeeded',null,T(11,'15:08')+i*8))},
+ {id:'DP-03',group:'ENV',ver:'1.9.0',by:'Admin A',t:T(12,'13:50'),items:[it('ENV-A','Failed',null,T(12,'13:55'),R_FILE),it('ENV-B','Waiting',null,null),it('ENV-C','Succeeded',null,T(12,'13:58')),it('ENV-D','Installing',T(12,'13:52'),null)]});
+log(T(11,'15:40'),'Engineer B',['CAM-C'],'Follow-up added: Reinstall during the next site visit (Engineer B)',{k:'dp',id:'DP-02'},S.deployments[1].items[2].fu);
+
+/* ---------- derived values ---------- */
+const A=id=>S.alerts.find(a=>a.id===id),C=id=>S.commands.find(c=>c.id===id),P=id=>S.deployments.find(p=>p.id===id);
+const isOpen=a=>a.state!=='Resolved';
+const openAlert=id=>S.alerts.find(a=>a.dev===id&&isOpen(a));
+const orderAlerts=l=>l.slice().sort((x,y)=>RANK[D(x.dev).status]-RANK[D(y.dev).status]||(y.sev==='Urgent')-(x.sev==='Urgent')||(y.state==='Unassigned')-(x.state==='Unassigned')||x.t-y.t);
+const lastTime=a=>{const l=S.alerts.filter(x=>x.dev===a.dev&&x.id!==a.id&&!isOpen(x)).sort((x,y)=>y.resolvedAt-x.resolvedAt)[0];return l?`${md(l.t)} · ${l.type} · ${l.note}`:'None'};
+const cmpV=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]-y[i];return 0};
+const num=id=>+id.split('-')[1];
+const busy=i=>i.status==='Waiting'||i.status==='Installing';
+const inDeploy=id=>{const p=S.deployments.find(p=>p.items.some(i=>i.dev===id&&busy(i)));return p?{dp:p.id,item:p.items.find(i=>i.dev===id)}:null};
+const dpStatus=p=>p.items.some(busy)?'Deploying':p.items.some(i=>i.status==='Failed')?'Partly failed':'Succeeded';
+const cnt=(p,s)=>p.items.filter(i=>i.status===s).length;
+const stalled=i=>i.status==='Installing'&&NOW-i.start>0;
+const eligible=(d,v)=>{const x=inDeploy(d.id);if(x)return'In '+x.dp;const c=cmpV(d.fw,v);return c===0?'Already on '+v:c>0?'Has a newer version':''};
+const laterCmd=c=>{const l=S.commands.find(x=>x.dev===c.dev&&x.type===c.type&&x.status==='Succeeded'&&num(x.id)>num(c.id));return l?l.id:null};
+const laterDp=(p,i)=>{const l=S.deployments.find(x=>num(x.id)>num(p.id)&&cmpV(x.ver,p.ver)>=0&&x.items.some(y=>y.dev===i.dev&&y.status==='Succeeded'));return l?l.id:null};
+/* one shape for every failed command or install */
+function failures(){
+ const out=[];
+ S.commands.forEach(c=>{if(c.status==='Failed')out.push({ref:c.id,dev:c.dev,t:c.t,seq:c.seq,what:COMMANDS[c.type].name,reason:c.reason,fu:c.fu,later:laterCmd(c)})});
+ S.deployments.forEach(p=>p.items.forEach(i=>{if(i.status==='Failed')out.push({ref:p.id,dev:i.dev,t:i.finish,seq:i.seq,what:'Install '+p.ver,reason:i.reason,fu:i.fu,later:laterDp(p,i)})}));
+ return out.sort((a,b)=>b.t-a.t||b.seq-a.seq);
+}
+const openFollow=()=>[...S.commands,...S.deployments.flatMap(p=>p.items)].filter(x=>x.fu&&x.fu.state==='Open').length;
+const needFollow=()=>failures().filter(f=>!f.fu&&!f.later);
+const recOf=(ref,dev)=>ref.startsWith('CMD')?C(ref):P(ref).items.find(i=>i.dev===dev);
+const notRecovered=()=>S.devices.filter(d=>(d.status==='Critical'||d.status==='Offline')&&!openAlert(d.id)&&S.alerts.some(a=>a.dev===d.id)).sort((a,b)=>RANK[a.status]-RANK[b.status]);
+function cautions(d,kind){
+ const o=[],x=inDeploy(d.id);
+ if(d.status==='Offline')o.push(`Offline since ${hm(d.off)}. This will probably fail.`);
+ if(kind==='restart'&&x)o.push(`${x.dp} is not finished on this device. A restart may interrupt it.`);
+ if(d.status==='Critical'&&(kind==='restart'||kind==='install'))o.push('Critical now. You will lose sight of the reading.');
+ return o;
+}
+function events(){
+ const o=S.log.map(l=>({...l}));
+ S.commands.forEach(c=>{const later=c.status==='Failed'?laterCmd(c):null;
+  o.push({t:c.t,seq:c.seq,ord:num(c.id),who:c.by,devs:[c.dev],text:COMMANDS[c.type].name,ref:{k:'cmd',id:c.id},result:c.status,reason:c.reason,fu:c.fu,later,retry:c.retry})});
+ S.deployments.forEach(p=>p.items.forEach((i,n)=>o.push({t:i.finish||i.start||p.t,seq:i.seq,ord:n,who:p.by,devs:[i.dev],text:'Install '+p.ver,ref:{k:'dp',id:p.id},result:i.status,reason:i.reason,fu:i.fu,later:i.status==='Failed'?laterDp(p,i):null,since:i.status==='Installing'?i.start:null})));
+ return o.sort((a,b)=>b.t-a.t||b.seq-a.seq||b.ord-a.ord);
+}
+const resGroup=r=>['Sent','Running','Waiting','Installing'].includes(r)?'In progress':r;
+
+/* ---------- ui state ---------- */
+const fresh={
+ devices:()=>({q:'',site:'',group:'',status:''}),alerts:()=>({tab:'Unresolved',mine:false,site:''}),
+ activity:()=>({period:'7',device:'',person:'',result:'',nofu:false,openfu:false,page:0}),reports:()=>({period:'7',site:''}),dp:()=>({failed:false})};
+const ui={me:OM,screen:'dashboard',params:{},stack:[],drawer:null,modal:null,pop:null,preview:null,form:{},errs:{},draft:null,saveMsg:'',copied:false,entered:false,focus:null,
+ f:{devices:fresh.devices(),alerts:fresh.alerts(),activity:fresh.activity(),reports:fresh.reports(),dp:fresh.dp()}};
+const myRole=()=>S.people.find(p=>p.n===ui.me).role;
+const personFor=r=>{const pref=S.people.find(p=>p.n===ROLE_PREF[r]);return pref.role===r?pref:S.people.find(p=>p.role===r)};
+const lateNow=d=>d.status!=='Offline'&&(d.delayed||(ui.preview==='delayed'&&!d.fresh));
+const dataT=d=>ui.preview==='delayed'&&!d.fresh?Math.min(d.dt,LATE):d.dt;
+const fmtVal=(g,v)=>v.toFixed(GROUPS[g].dec)+GROUPS[g].unit;
+const reading=d=>fmtVal(d.group,d.val);
+const nowLine=d=>d.status==='Offline'?'Offline since '+hm(d.off):lateNow(d)?`${reading(d)} at ${hm(dataT(d))}`:reading(d)+' now';
+/* ---------- small pieces ---------- */
+const IC={
+ dashboard:'<path d="M2.5 2.5h4.5v5H2.5zM9 2.5h4.5v3H9zM9 7.5h4.5v6H9zM2.5 9.5h4.5v4H2.5z"/>',
+ devices:'<rect x="4" y="4" width="8" height="8" rx="1.5"/><path d="M6.5 1.5V4M9.500 1.5V4M6.500 12v2.500M9.500 12v2.500M1.500 6.500H4M1.500 9.500H4M12 6.500h2.500M12 9.500h2.500"/>',
+ alerts:'<path d="M8 2a4 4 0 0 0-4 4v2.500L2.700 11h10.600L12 8.500V6a4 4 0 0 0-4-4zM6.500 13.200a1.600 1.600 0 0 0 3 0"/>',
+ firmware:'<path d="M8 2v7.500M5 6.700l3 3 3-3M2.500 11v2.500h11V11"/>',
+ activity:'<path d="M5.500 4h8M5.500 8h8M5.500 12h8M2.500 4h.01M2.500 8h.01M2.500 12h.01"/>',
+ reports:'<path d="M2.500 13.500h11M4.500 11V7.500M8 11V3M11.500 11V6"/>',
+ settings:'<path d="M2 5h6M12 5h2M2 11h2M8 11h6"/><circle cx="10" cy="5" r="1.800"/><circle cx="6" cy="11" r="1.800"/>',
+ Critical:'<path d="M5.300 1.800h5.400l3.500 3.500v5.400l-3.500 3.500H5.300l-3.500-3.500V5.300zM8 4.800v3.700M8 11h.01"/>',
+ Offline:'<path d="M2 2l12 12M4.700 9.700a4.700 4.700 0 0 1 2-1.200M11.300 9.700a4.600 4.600 0 0 0-1.300-.9M2.500 7a8 8 0 0 1 2-1.300M13.500 7A8 8 0 0 0 7.500 4.700M8 12.500h.01"/>',
+ Warning:'<path d="M8 2.200 14.300 13H1.700zM8 6.300v3.200M8 11.300h.01"/>',
+ Normal:'<circle cx="8" cy="8" r="6"/><path d="m5.500 8.200 1.800 1.800 3.300-3.600"/>',
+ una:'<circle cx="8" cy="8" r="6" stroke-dasharray="2.500 2.200"/><path d="M8 5.500v5M5.500 8h5"/>',
+ user:'<circle cx="8" cy="5.300" r="2.600"/><path d="M3 13.500c.4-2.700 2.300-4 5-4s4.600 1.300 5 4"/>',
+ open:'<circle cx="8" cy="8" r="6"/>',
+ half:'<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>',
+ check:'<path d="m3 8.500 3.300 3.300L13 5"/>',
+ x:'<circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/>',
+ clock:'<circle cx="8" cy="8" r="6"/><path d="M8 4.500V8l2.300 1.500"/>',
+ send:'<path d="M2.500 8h10M8.500 4l4 4-4 4"/>',
+ run:'<path d="M8 2a6 6 0 1 0 6 6"/>',
+ q:'<path d="M5.800 6a2.200 2.200 0 1 1 3.300 1.900c-.7.4-1.100.8-1.100 1.600M8 12h.01"/>',
+ chev:'<path d="m4 6 4 4 4-4"/>',left:'<path d="M13 8H3M7 4 3 8l4 4"/>',close:'<path d="m4 4 8 8M12 4l-8 8"/>',
+ search:'<circle cx="7" cy="7" r="4.500"/><path d="m10.500 10.500 3 3"/>',link:'<path d="M6.500 9.500l3-3M7 4.500l1.300-1.300a3 3 0 0 1 4.500 4.500L11.500 9M9 11.500l-1.300 1.300a3 3 0 0 1-4.500-4.500L4.500 7"/>',
+ lock:'<rect x="3" y="7" width="10" height="6.500" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/>'};
+const ic=(n,s=16,c='')=>`<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const stB=s=>`<span class="st ${s}">${ic(s,14)}${s}</span>`;
+const MAP={Unassigned:['una','una'],Assigned:['gray','user'],'In progress':['way','half'],Resolved:['done','check'],Sent:['gray','send'],Waiting:['gray','clock'],Running:['way','run',1],Installing:['way','firmware'],Deploying:['way','half'],
+ Succeeded:['done','check'],Done:['done','check'],Open:['open','open'],Failed:['fail','x'],'Partly failed':['fail','x'],Delayed:['late','clock']};
+const hB=s=>{const [c,i,sp]=MAP[s];return`<span class="st ${c}">${ic(i,14,sp?'spin':'')}${s}</span>`};
+const TBC=`<span class="st tbc">${ic('q',14)}To be confirmed</span>`;
+const sev=s=>`<span class="sev ${s}">${s}</span>`;
+const dev=id=>{const d=D(id);return`<span class="dev"><button class="lnk" data-act="device" data-id="${id}">${esc(d.name)}</button> <small>${id}</small></span>`};
+const lk=(act,id,label)=>`<button class="lnk nw" data-act="${act}" data-id="${id}">${label||id}</button>`;
+const refL=r=>!r?'<span class="sec">None</span>':r.k==='alert'?lk('alert',r.id):r.k==='dp'?lk('dp',r.id):lk('cmd',r.id);
+const opts=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
+const sel=(key,label,l,v)=>`<select id="s-${key.replace(/\W/g,'-')}" aria-label="${label}" data-chg="${key}">${opts(l,v)}</select>`;
+const siteOpts=()=>[['','All sites'],...S.sites.map(s=>[s.k,s.name])];
+const peopleOpts=(ph,skip)=>[['',ph],...S.people.filter(p=>p.n!==skip).map(p=>[p.n,p.n+' · '+p.role])];
+const note=(t,i='Warning')=>`<div class="note">${ic(i)}<span>${t}</span></div>`;
+const dataTime=d=>`<span class="nw">${hm(dataT(d))}${lateNow(d)?' &nbsp;'+hB('Delayed'):''}</span>`;
+const laterMark=(id)=>`<span class="st done">${ic('check',14)}Later succeeded</span> ${id.startsWith('CMD')?lk('cmd',id):lk('dp',id)}`;
+const lateBar=()=>ui.preview==='delayed'?`<div class="note late" role="status">${ic('clock')}<span>Readings are from 13:45. New data is arriving late.</span></div>`:'';
+
+/* ---------- frame ---------- */
+const MENU=[['dashboard','Dashboard'],['devices','Devices'],['alerts','Alerts'],['firmware','Firmware'],['activity','Activity'],['reports','Reports'],['settings','Settings']];
+const TITLE={...Object.fromEntries(MENU),device:'device',dp:'deployment'};
+function frame(){
+ const act=ui.screen==='device'?'devices':ui.screen==='dp'?'firmware':ui.screen;
+ const un=S.alerts.filter(a=>a.state==='Unassigned').length;
+ return`<aside class="menu"><div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g fill="#fff"><circle cx="8" cy="8" r="4.500"/><circle cx="20" cy="8" r="4.500"/><circle cx="8" cy="20" r="4.500"/><circle cx="20" cy="20" r="4.500"/></g></svg><div><b>AIoT Operations</b><span>Demo data</span></div></div>
+ <nav aria-label="Main">${MENU.map(([k,n])=>`<button data-act="menu" data-id="${k}" class="${act===k?'on':''}"${act===k?' aria-current="page"':''}>${ic(k,18)}${n}${k==='alerts'?`<span class="cnt">${un} unassigned</span>`:''}</button>`).join('')}</nav></aside>
+ <div class="right"><header class="top"><div class="time">${ic('clock')}<span>Fri, Mar 12, 2027</span><b>14:30</b></div>
+ <div class="rt">${ui.preview?`<button class="btn sm" data-act="preview" data-id="${ui.preview}">Preview: ${PREV[ui.preview]}${ic('close',14)}<span class="sr">Exit preview</span></button>`:''}
+ <button class="rolebtn" data-act="pop" data-id="role" aria-haspopup="true" aria-expanded="${ui.pop==='role'}">${ic('user',18)}<span><b>${myRole()}</b> <small>${ui.me}</small></span>${ic('chev')}</button></div>
+ ${ui.pop==='role'?rolePop():''}</header>
+ <main class="main" data-screen="${ui.screen}" data-scroll="main" id="main">${body()}</main></div>${ui.drawer&&!blocked()?drawer():''}${ui.modal?modal():''}`;
+}
+const PREV={delayed:'Data delayed',failed:'Load failed',noaccess:'No access'};
+const blocked=()=>ui.preview==='failed'||ui.preview==='noaccess';
+function rolePop(){
+ return`<div class="pop role" role="menu"><h3>Role</h3>${ROLES.map(r=>{const p=personFor(r),on=myRole()===r;
+  return`<button class="opt" role="menuitemradio" aria-checked="${on}" data-act="role" data-id="${r}" ${p?'':'disabled'}><span>${r}<small>${on?ui.me:p?p.n:'No one has this role'}</small></span>${on?ic('check'):''}</button>`}).join('')}
+ <hr><h3>Preview screen states</h3>${Object.entries(PREV).map(([k,n])=>`<button class="opt" role="menuitemradio" aria-checked="${ui.preview===k}" data-act="preview" data-id="${k}"><span>${n}</span>${ui.preview===k?ic('check'):''}</button>`).join('')}</div>`;
+}
+function body(){
+ if(ui.preview==='failed')return`<div class="full"><div>${ic('Warning',32)}<h1>This screen could not load</h1><p>Nothing was changed. Try again to load the latest data.</p><button class="btn pri" data-act="retry">Try again</button></div></div>`;
+ if(ui.preview==='noaccess')return`<div class="full"><div>${ic('lock',32)}<h1>You do not have access to this screen</h1><p>Which role can open which screen: ${TBC}</p><button class="btn pri" data-act="retry">Exit preview</button></div></div>`;
+ return VIEWS[ui.screen]();
+}
+function backLink(){const b=ui.stack[ui.stack.length-1]||{screen:ui.screen==='dp'?'firmware':'devices',params:{}};
+ const n=b.screen==='device'?D(b.params.id).name:b.screen==='dp'?b.params.id:TITLE[b.screen];
+ return`<button class="back" data-act="back">${ic('left')}Back to ${esc(n)}</button>`}
+
+/* ---------- 1. dashboard ---------- */
+const VIEWS={};
+VIEWS.dashboard=()=>{
+ const open=orderAlerts(S.alerts.filter(isOpen)),top=open.slice(0,5);
+ const rec=notRecovered(),need=needFollow(),nOpen=openFollow(),lim=rec.length>2?2:3,prog=S.deployments.filter(p=>dpStatus(p)==='Deploying').reverse();
+ const row=(a,i)=>{const d=D(a.dev),big=i===0;
+  return`<div class="rf${big?' big':''}" data-act="alert" data-id="${a.id}"><span>${stB(d.status)}</span><div><div class="l1">${dev(d.id)}</div><div class="ty">${sev(a.sev)} <button data-act="alert" data-id="${a.id}">${a.type}</button></div><div class="l2">${nowLine(d)} · ${a.impact}</div></div>
+  <span class="nw">${ago(a.t)}</span><span class="${a.owner?'':'sec'}">${a.owner||'No owner'}</span><span>${hB(a.state)}</span>
+  ${big?`<div class="more"><div><small>Likely cause (estimate)</small>${a.cause}</div><div><small>Next step</small>${a.next}</div><button class="btn pri" data-act="alert" data-id="${a.id}" data-v="btn">Open alert</button></div>`:''}</div>`};
+ return`<div class="head"><h1>Dashboard</h1><div class="counts">${STATUSES.map(s=>`<button data-act="devf" data-v="${s}" aria-label="${S.devices.filter(d=>d.status===s).length} ${s}, open in Devices">${S.devices.filter(d=>d.status===s).length} ${stB(s)}</button>`).join('')}</div></div>${lateBar()}
+ <div class="two"><section class="mod"><div class="mh"><h2>Respond first</h2><small>Critical, Offline, Warning, then urgent, then unassigned, then oldest</small><span class="sp"></span>${lk('menu','alerts',`All ${open.length} unresolved`)}</div>
+ ${top.length?top.map(row).join(''):'<p class="empty">No unresolved alerts</p>'}</section>
+ <section class="mod"><div class="blk"><div class="bh"><span class="row"><h2>Failures needing follow-up</h2><span class="sec">${need.length||''}</span></span>${nOpen?lk('openfu','x',pl(nOpen,'open follow-up')):'<span class="sec nw">0 open follow-ups</span>'}</div>
+ ${need.slice(0,lim).map(f=>`<div class="frow">${dev(f.dev)}<button class="btn sm" data-act="follow" data-id="${f.ref}" data-v="${f.dev}">Add follow-up</button><p style="grid-column:1/-1">${f.what} failed · ${refL({k:f.ref[0]==='C'?'cmd':'dp',id:f.ref})} · ${when(f.t)}<br>${f.reason}</p></div>`).join('')||'<p class="sec">None</p>'}
+ ${need.length>lim?`<p>${lk('nofu','x',`View all ${need.length} failures`)}</p>`:''}</div>
+ <div class="blk"><div class="bh"><h2>Deployments in progress</h2></div>${prog.slice(0,2).map(p=>{const s=p.items.find(stalled);return`<p>${lk('dp',p.id)} · ${cnt(p,'Succeeded')+cnt(p,'Failed')} of ${p.items.length} finished${s?` · no progress for ${ago(s.start)}`:''}</p>`}).join('')||'<p class="sec">None</p>'}${prog.length>2?`<p>${lk('menu','firmware',`View all ${prog.length} deployments`)}</p>`:''}</div>
+ <div class="blk"><div class="bh"><h2>Resolved, device not recovered</h2></div>${rec.map(d=>`<div class="frow" style="padding:3px 0;border:0">${dev(d.id)}${stB(d.status)}</div>`).join('')||'<p class="sec">None</p>'}</div></section></div>
+ <section class="mod mx"><div class="mh"><h2>Device status by site</h2></div><table class="fix"><thead><tr><th>Site</th>${STATUSES.map(s=>`<th>${stB(s)}</th>`).join('')}</tr></thead><tbody>
+ ${S.sites.map(s=>`<tr><td><button class="lnk" data-act="devf" data-id="${s.k}">${esc(s.name)}</button></td>${STATUSES.map(st=>{const n=S.devices.filter(d=>d.site===s.k&&d.status===st).length;return`<td class="c"><button class="${n?'':'z'}" data-act="devf" data-id="${s.k}" data-v="${st}" aria-label="${esc(s.name)}, ${n} ${st}">${n}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></section>`;
+};
+
+/* ---------- 2. devices ---------- */
+VIEWS.devices=()=>{
+ const f=ui.f.devices,q=f.q.trim().toLowerCase();
+ const l=S.devices.filter(d=>(!f.site||d.site===f.site)&&(!f.group||d.group===f.group)&&(!f.status||d.status===f.status)&&(!q||(d.name+' '+d.id+' '+d.loc+' '+siteName(d.site)).toLowerCase().includes(q))).sort((a,b)=>RANK[a.status]-RANK[b.status]);
+ const any=f.q||f.site||f.group||f.status;
+ return`<div class="head"><h1>Devices</h1><span class="sec">${any?`${l.length} of ${S.devices.length} devices`:`${S.devices.length} devices`}</span></div>${lateBar()}
+ <div class="filters"><label class="search">${ic('search')}<input type="search" id="q" aria-label="Search devices" placeholder="Search name, ID, location" value="${esc(f.q)}" data-inp="devices.q"></label>
+ ${sel('devices.site','Site',siteOpts(),f.site)}${sel('devices.group','Group',[['','All groups'],...Object.entries(GROUPS).map(([k,g])=>[k,g.name])],f.group)}${sel('devices.status','Status',[['','All statuses'],...STATUSES.map(s=>[s,s])],f.status)}
+ ${any?'<button class="btn" data-act="clear" data-id="devices">Clear filters</button>':''}</div>
+ <section class="mod">${l.length?`<table class="fix"><colgroup><col style="width:21%"><col style="width:10%"><col style="width:9%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"><col style="width:15%"></colgroup><thead><tr><th>Device</th><th>Status</th><th>Reading</th><th>Data time</th><th>Firmware</th><th>Site</th><th>Location</th><th>Group</th></tr></thead><tbody>
+ ${l.map(d=>{const x=inDeploy(d.id);return`<tr class="click" data-act="device" data-id="${d.id}"><td>${dev(d.id)}</td><td>${stB(d.status)}</td><td class="nw"><b style="font-weight:600">${d.status==='Offline'?'<span class="sec" style="font-weight:400">Last</span> ':''}${reading(d)}</b></td><td>${dataTime(d)}</td><td class="nw">${d.fw}${x?` <span class="sec">· In</span> ${lk('dp',x.dp)}`:''}</td><td class="nw">${esc(siteName(d.site))}</td><td class="nw">${d.loc}</td><td>${GROUPS[d.group].name}</td></tr>`}).join('')}</tbody></table>`
+ :`<div class="empty">No devices match these filters.<br><button class="btn" data-act="clear" data-id="devices">Clear filters</button></div>`}</section>`;
+};
+
+/* ---------- alert facts, shared by the drawer and Device Detail ---------- */
+const factRows=a=>{const d=D(a.dev);return`<dt>Now</dt><dd class="k">${d.status==='Offline'?`Offline since ${hm(d.off)}, last ${reading(d)}`:`${reading(d)} at ${hm(dataT(d))}`}${lateNow(d)?' '+hB('Delayed'):''}</dd><dt>Impact</dt><dd>${a.impact}</dd><dt>Likely cause (estimate)</dt><dd>${a.cause}</dd><dt>Next step</dt><dd class="k">${a.next}</dd><dt>Site contact</dt><dd>${S.sites.find(s=>s.k===d.site).contact}</dd><dt>Last time</dt><dd>${lastTime(a)}</dd>`};
+/* handling: only in the Alerts drawer */
+function alertParts(a){
+ const d=D(a.dev),facts=`<dl class="facts">${factRows(a)}</dl>`;
+ const k='own'+a.id,v=ui.form[k]||'';let owner,act='';
+ if(a.state==='Unassigned')owner=`<div class="row">${sel('form.'+k,'Owner',peopleOpts('Choose an owner'),v)}<button class="btn pri" data-act="assign" data-id="${a.id}" ${v?'':'disabled'}>Assign owner</button></div>`;
+ else if(ui.form['chg'+a.id])owner=`<div class="stack"><div>${sel('form.'+k,'New owner',peopleOpts('Choose a new owner',a.owner),v)}</div>${a.state==='In progress'?'<p class="sec">The alert goes back to Assigned.</p>':''}<div class="row"><button class="btn" data-act="assign" data-id="${a.id}" ${v?'':'disabled'}>Change owner</button><button class="btn" data-act="chgOff" data-id="${a.id}">Cancel</button></div></div>`;
+ else owner=`<div class="row"><span style="flex:1">${a.owner}</span><button class="btn sm" data-act="chgOn" data-id="${a.id}">Change owner</button></div>`;
+ if(a.state==='Assigned')act=`<section class="dsec"><h3>Next action</h3><button class="btn pri" data-act="start" data-id="${a.id}">Start work</button></section>`;
+ if(a.state==='In progress')act=`<section class="dsec stack"><p>What counts as resolved is ${TBC}.</p>${d.status!=='Normal'?note(`This device is still ${d.status}. Resolving the alert does not change that.`,d.status):''}
+  <label class="fld"><span>Note</span><textarea id="note-${a.id}" data-inp="form.note${a.id}" placeholder="What was done">${esc(ui.form['note'+a.id]||'')}</textarea></label>${ui.errs['note'+a.id]?'<p class="err">Write a note first.</p>':''}<button class="btn pri" data-act="resolve" data-id="${a.id}">Mark as resolved</button></section>`;
+ return{facts,owner:`<section class="dsec"><h3>Owner</h3>${owner}</section>`,act,hist:hist(a)};
+}
+const hist=a=>`<section class="dsec"><h3>History</h3><ol class="hist">${a.hist.slice().reverse().map(h=>`<li><time>${when(h.t)}</time><span>${esc(h.text)}</span></li>`).join('')}</ol></section>`;
+
+/* ---------- 3. device detail ---------- */
+VIEWS.device=()=>{
+ const d=D(ui.params.id),a=openAlert(d.id),x=inDeploy(d.id);let al;
+ if(a)al=`<section class="mod"><div class="mh" style="align-items:center">${sev(a.sev)}<h2>${a.type}</h2><span class="sp"></span><span class="nw${a.owner?'':' sec'}">${a.owner||'No owner'}</span>${hB(a.state)}</div><div class="ab"><dl class="facts f2">${factRows(a)}</dl><button class="btn" data-act="alert" data-id="${a.id}">Open alert</button></div></section>`;
+ else{const last=S.alerts.filter(y=>y.dev===d.id).sort((p,q)=>q.t-p.t)[0];
+  al=`<section class="mod"><div class="mh" style="padding-bottom:12px;align-items:center">${d.status!=='Normal'?`${ic(d.status)}<h2>The alert is resolved, but this device is still ${d.status}</h2>`:'<h2>No open alert</h2>'}<span class="sp"></span>${last?`<span class="sec">Last alert</span> ${lk('alert',last.id)}`:''}</div></section>`}
+ const ev=events().filter(e=>e.devs.includes(d.id)).concat(S.alerts.filter(y=>y.dev===d.id).map(y=>({t:y.t,seq:-1,ord:-1,who:null,devs:[d.id],text:'Alert raised: '+y.type,ref:{k:'alert',id:y.id},result:null}))).sort((p,q)=>q.t-p.t||q.seq-p.seq||q.ord-p.ord);
+ return`${backLink()}<div class="head"><h1>${esc(d.name)}</h1><small>${d.id}</small>${stB(d.status)}<span class="sec">Data time</span>${dataTime(d)}<span class="sp"></span><button class="btn pri" data-act="remote" data-id="${d.id}">Remote command</button></div>${lateBar()}
+ <div class="two"><div>${al}<section class="mod gap"><div class="mh"><h2>${GROUPS[d.group].metric}, last 6 hours</h2><span class="sp"></span><span class="sec">${d.status==='Offline'?`Last ${reading(d)} at ${hm(d.off)}`:`${reading(d)} at ${hm(dataT(d))}`}</span></div><div class="chart" data-line="${d.id}"></div></section></div>
+ <section class="mod"><dl class="info"><dt>Site</dt><dd>${esc(siteName(d.site))}</dd><dt>Location</dt><dd>${d.loc}</dd><dt>Group</dt><dd>${GROUPS[d.group].name}</dd><dt>Firmware</dt><dd>${d.fw}${x?`<div style="margin-top:6px">${lk('dp',x.dp)} ${hB(x.item.status)}</div>`:''}</dd></dl></section></div>
+ <section class="mod gap"><div class="mh"><h2>Event history</h2><span class="sec">${pl(ev.length,'record')}, newest first</span></div>${evTable(ev,false)}</section>`;
+};
+function evTable(l,withDev){
+ return`<table class="fix"><colgroup><col style="width:112px">${withDev?'<col style="width:244px">':''}<col><col style="width:88px"><col style="width:128px"><col style="width:124px"><col style="width:${withDev?270:360}px"></colgroup><thead><tr><th>Time</th>${withDev?'<th>Device</th>':''}<th>${withDev?'Action':'Event'}</th><th>Record</th><th>Person</th><th>Result</th><th>Details</th></tr></thead><tbody>${l.map(e=>{
+  const o=[];if(e.retry)o.push('Retry of '+e.retry);if(e.reason)o.push(e.reason);if(e.since&&NOW-e.since>0)o.push(`Since ${hm(e.since)}, ${ago(e.since)}`);
+  if(e.fu)o.push(`Follow-up: ${esc(e.fu.what)} (${e.fu.who}) ${hB(e.fu.state)}`);if(e.own)o.push(`Owner: ${e.own.who} ${hB(e.own.state)}`);if(e.later)o.push(laterMark(e.later));
+  const need=e.result==='Failed'&&!e.fu&&!e.later;
+  return`<tr><td class="nw sec">${md(e.t)} ${hm(e.t)}</td>${withDev?`<td>${e.devs.length===1?dev(e.devs[0]):e.devs.length?`<span class="sec">${e.devs.length} devices</span>`:'<span class="sec">No device</span>'}</td>`:''}<td>${esc(e.text)}</td><td>${e.ref?refL(e.ref):'<span class="sec">Settings</span>'}</td><td class="nw">${e.who||'<span class="sec">System</span>'}</td><td>${e.result?hB(e.result):''}</td><td>${o.map(s=>`<div>${s}</div>`).join('')}${need?`<button class="btn sm" style="margin-top:4px" data-act="follow" data-id="${e.ref.id}" data-v="${e.devs[0]}">Add follow-up</button>`:''}${withDev&&e.own&&e.own.state==='Open'?`<button class="btn sm" style="margin-top:4px" data-act="fuDone" data-id="${e.ref.id}" data-v="${e.devs[0]}">Mark as done</button>`:''}</td></tr>`}).join('')}</tbody></table>`;
+}
+
+/* ---------- 4. alerts ---------- */
+VIEWS.alerts=()=>{
+ const f=ui.f.alerts,tabs=['Unresolved','Unassigned','Assigned','In progress','Resolved'];
+ const base=S.alerts.filter(a=>(!f.site||D(a.dev).site===f.site)&&(!f.mine||a.owner===ui.me));
+ const inTab=t=>base.filter(a=>t==='Unresolved'?isOpen(a):a.state===t);
+ const res=f.tab==='Resolved',l=res?inTab(f.tab).sort((a,b)=>b.resolvedAt-a.resolvedAt||(b.rseq||0)-(a.rseq||0)||num(b.id)-num(a.id)):orderAlerts(inTab(f.tab)),cur=ui.drawer&&ui.drawer.type==='alert'?ui.drawer.id:null;
+ return`<div class="head"><h1>Alerts</h1><span class="sec">${res?'Latest resolved first':'Critical, Offline, Warning, then urgent, then unassigned, then oldest'}</span></div>${lateBar()}
+ <div class="filters"><div class="seg" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${f.tab===t}" data-act="tab" data-id="${t}">${t}<span>${inTab(t).length}</span></button>`).join('')}</div>
+ <button class="btn" aria-pressed="${f.mine}" data-act="mine">${ic(f.mine?'check':'user')}Assigned to me</button>${sel('alerts.site','Site',siteOpts(),f.site)}</div>
+ <section class="mod">${l.length?res?resTable(l,cur):`<table class="fix"><colgroup><col style="width:118px"><col style="width:244px"><col style="width:164px"><col style="width:140px"><col style="width:112px"><col><col style="width:112px"><col style="width:142px"></colgroup><thead><tr><th>Device status</th><th>Device</th><th>Alert</th><th>Reading</th><th>Elapsed</th><th>Site</th><th>Owner</th><th>Handling</th></tr></thead><tbody>
+ ${l.map(a=>{const d=D(a.dev);return`<tr class="click${cur===a.id?' on':''}" data-act="alert" data-id="${a.id}"><td>${stB(d.status)}</td><td>${dev(d.id)}</td><td><button class="lnk nw" data-act="alert" data-id="${a.id}">${a.type}</button><small>${a.id} · ${sev(a.sev)}</small></td><td class="nw"><b style="font-weight:600">${d.status==='Offline'?'Last ':''}${reading(d)}</b><small>${d.status==='Offline'?'Offline since '+hm(d.off):'at '+hm(dataT(d))}</small></td><td class="nw">${ago(a.t)}<small>since ${hm(a.t)}</small></td><td class="nw">${esc(siteName(d.site))}</td><td class="${a.owner?'':'sec'}">${a.owner||'No owner'}</td><td>${hB(a.state)}</td></tr>`}).join('')}</tbody></table>`
+ :`<div class="empty">${f.mine?`No ${f.tab.toLowerCase()} alerts are assigned to ${ui.me}${f.site?' at this site':''}.`:`No ${f.tab.toLowerCase()} alerts${f.site?' at this site':''}.`}${f.mine||f.site||f.tab!=='Unresolved'?'<br><button class="btn" data-act="clear" data-id="alerts">Show all unresolved alerts</button>':''}</div>`}</section>`;
+};
+
+const resTable=(l,cur)=>`<table class="fix"><colgroup><col style="width:168px"><col style="width:244px"><col style="width:180px"><col style="width:136px"><col style="width:136px"><col></colgroup><thead><tr><th>Severity at that time</th><th>Device</th><th>Message</th><th>Resolved time</th><th>Owner</th><th>Note</th></tr></thead><tbody>${l.map(a=>`<tr class="click${cur===a.id?' on':''}" data-act="alert" data-id="${a.id}"><td>${sev(a.sev)}</td><td>${dev(a.dev)}</td><td><button class="lnk nw" data-act="alert" data-id="${a.id}">${a.type}</button><small>${a.id}</small></td><td class="nw">${md(a.resolvedAt)} ${hm(a.resolvedAt)}</td><td>${a.owner}</td><td>${esc(a.note)}</td></tr>`).join('')}</tbody></table>`;
+
+/* ---------- 5. firmware ---------- */
+VIEWS.firmware=()=>`<div class="head"><h1>Firmware</h1></div><section class="mod"><div class="mh"><h2>Latest version by group</h2></div><table class="fix"><colgroup><col style="width:20%"><col style="width:14%"><col style="width:16%"><col style="width:20%"><col></colgroup><thead><tr><th>Group</th><th>Latest version</th><th>Have it</th><th>Installed now</th><th></th></tr></thead><tbody>
+ ${Object.entries(GROUPS).map(([k,g])=>{const l=S.devices.filter(d=>d.group===k),v=g.avail[0],have=l.filter(d=>cmpV(d.fw,v)>=0).length,can=l.some(d=>!eligible(d,v)),wait=[...new Set(l.map(d=>inDeploy(d.id)).filter(Boolean).map(x=>x.dp))];
+  const by={};l.forEach(d=>by[d.fw]=(by[d.fw]||0)+1);
+  return`<tr><td style="font-weight:600">${g.name}</td><td>${v}</td><td>${have} of ${l.length} devices</td><td>${Object.keys(by).sort((a,b)=>cmpV(b,a)).map(x=>`${x} (${by[x]})`).join(', ')}</td><td><div class="row" style="justify-content:flex-end">${can?'':`<span class="sec">${wait.length?`The remaining devices are in ${wait.map(x=>lk('dp',x)).join(', ')}`:'All devices are up to date'}</span>`}<button class="btn" data-act="newdp" data-id="${k}" ${can?'':'disabled'}>New deployment</button></div></td></tr>`}).join('')}</tbody></table></section>
+ <section class="mod gap"><div class="mh"><h2>Deployments</h2></div><table class="fix"><thead><tr><th>Number</th><th style="width:20%">Group</th><th>Version</th><th>Sender</th><th>Sent</th><th>Status</th><th class="num">Succeeded</th><th class="num">Failed</th><th class="num">Not finished</th></tr></thead><tbody>
+ ${S.deployments.slice().reverse().map(p=>`<tr class="click" data-act="dp" data-id="${p.id}"><td>${lk('dp',p.id)}</td><td>${GROUPS[p.group].name}</td><td>${p.ver}</td><td class="nw">${p.by}</td><td class="nw">${when(p.t)}</td><td>${hB(dpStatus(p))}</td><td class="num">${cnt(p,'Succeeded')}</td><td class="num">${cnt(p,'Failed')}</td><td class="num">${p.items.filter(busy).length}</td></tr>`).join('')}</tbody></table></section>`;
+
+/* ---------- 6. deployment detail ---------- */
+VIEWS.dp=()=>{
+ const p=P(ui.params.id),ord={Failed:0,Installing:1,Waiting:2,Succeeded:3},fl=p.items.filter(i=>i.status==='Failed');
+ const l=p.items.filter(i=>!ui.f.dp.failed||i.status==='Failed').sort((a,b)=>ord[a.status]-ord[b.status]||num0(a.dev,b.dev));
+ const can=fl.filter(i=>!eligible(D(i.dev),p.ver)),c=['Succeeded','Failed','Installing','Waiting'].filter(s=>cnt(p,s)).map(s=>`${cnt(p,s)} ${s.toLowerCase()}`).join(' · ');
+ return`${backLink()}<div class="head"><h1>${p.id}</h1>${hB(dpStatus(p))}<span class="sp"></span>${fl.length?`${can.length?'':`<span class="sec">${fl.every(i=>inDeploy(i.dev)||laterDp(p,i))?(fl.some(i=>inDeploy(i.dev))?'The failed devices are in another deployment':'All failed devices later succeeded'):'No failed device can take this version'}</span>`}<button class="btn pri" data-act="redp" data-id="${p.id}" ${can.length?'':'disabled'}>New deployment for failed devices</button>`:''}</div>
+ <section class="mod"><div style="display:flex;gap:40px;padding:14px 16px">${[['Group',GROUPS[p.group].name],['Version',p.ver],['Sender',p.by],['Sent',when(p.t)],[pl(p.items.length,'device'),c]].map(([a,b])=>`<div><small style="display:block">${a}</small>${b}</div>`).join('')}</div></section>
+ <section class="mod gap"><div class="mh" style="align-items:center"><h2>Devices</h2><small>Failures first</small><span class="sp"></span>${fl.length?`<button class="btn sm" aria-pressed="${ui.f.dp.failed}" data-act="failedOnly">${ui.f.dp.failed?ic('check',14):''}Failed only</button>`:''}</div>
+ <table class="fix"><colgroup><col style="width:248px"><col style="width:118px"><col style="width:124px"><col style="width:112px"><col><col style="width:256px"></colgroup><thead><tr><th>Device</th><th>Device status</th><th>Install</th><th>Finish time</th><th>Reason and next step</th><th>Follow-up</th></tr></thead><tbody>
+ ${l.map(i=>{const d=D(i.dev),st=stalled(i),lt=i.status==='Failed'?laterDp(p,i):null;return`<tr><td>${dev(d.id)}</td><td>${stB(d.status)}</td><td>${hB(i.status)}</td><td class="nw">${i.finish?when(i.finish):st?`<span>${ago(i.start)}</span><small>since ${hm(i.start)}</small>`:'<span class="sec">Not finished</span>'}</td>
+ <td>${i.status==='Failed'?`${i.reason}<small>Next step: ${nextFor(i.reason)}</small>`:st?`No progress. Check the device and add a follow-up. Time limit, stop and rollback are ${TBC}.`:''}</td>
+ <td>${lt?`<div>${laterMark(lt)}</div>`:''}${i.fu?`${esc(i.fu.what)}<small>${i.fu.who} · added ${when(i.fu.t)}</small>${hB(i.fu.state)}`:(i.status==='Failed'&&!lt)||st?`<button class="btn sm" data-act="follow" data-id="${p.id}" data-v="${d.id}">Add follow-up</button>`:''}</td></tr>`}).join('')}</tbody></table></section>`;
+};
+const num0=(a,b)=>a<b?-1:1;
+
+/* ---------- 7. activity ---------- */
+VIEWS.activity=()=>{
+ const f=ui.f.activity,per=20,from=f.period==='1'?12:6;
+ const l=events().filter(e=>dayOf(e.t)>=from&&(!f.device||e.devs.includes(f.device))&&(!f.person||e.who===f.person)&&(!f.result||resGroup(e.result)===f.result)&&(!f.nofu||(e.result==='Failed'&&!e.fu&&!e.later))&&(!f.openfu||(e.own&&e.own.state==='Open')));
+ const pages=Math.max(1,Math.ceil(l.length/per));f.page=Math.min(f.page,pages-1);const s=f.page*per,any=f.device||f.person||f.result||f.nofu||f.openfu||f.period!=='7';
+ return`<div class="head"><h1>Activity</h1><span class="sec">${pl(l.length,'record')}</span></div>
+ <div class="filters">${period('activity',f.period)}${sel('activity.device','Device',[['','All devices'],...S.devices.map(d=>[d.id,d.name+' · '+d.id])],f.device)}${sel('activity.person','Person',[['','All people'],...S.people.map(p=>[p.n,p.n])],f.person)}${sel('activity.result','Result',[['','All results'],...['Succeeded','Failed','In progress'].map(x=>[x,x])],f.result)}
+ <button class="btn" aria-pressed="${f.nofu}" data-act="nofuT">${f.nofu?ic('check'):''}Failures without follow-up</button><button class="btn" aria-pressed="${f.openfu}" data-act="openfuT">${f.openfu?ic('check'):''}Open follow-ups</button>${any?'<button class="btn" data-act="clear" data-id="activity">Clear filters</button>':''}</div>
+ <section class="mod">${l.length?evTable(l.slice(s,s+per),true)+(pages>1?`<div class="pager"><span class="sec">${s+1} to ${Math.min(s+per,l.length)} of ${l.length}</span><button class="btn sm" data-act="page" data-v="-1" ${f.page?'':'disabled'}>Previous</button><button class="btn sm" data-act="page" data-v="1" ${f.page<pages-1?'':'disabled'}>Next</button></div>`:''):`<div class="empty">No records match these filters.<br><button class="btn" data-act="clear" data-id="activity">Clear filters</button></div>`}</section>`;
+};
+const period=(k,v)=>`<div class="seg" role="group" aria-label="Period">${[['1','Today'],['7','Last 7 days']].map(([a,b])=>`<button aria-pressed="${v===a}" data-act="period" data-id="${k}" data-v="${a}">${b}</button>`).join('')}</div>`;
+
+/* ---------- 8. reports ---------- */
+function count(from,site){
+ const ok=(id,t)=>dayOf(t)>=from&&(!site||D(id).site===site),al=S.alerts.filter(a=>ok(a.dev,a.t)),c=S.commands.filter(x=>ok(x.dev,x.t)),ins=[];
+ S.deployments.forEach(p=>p.items.forEach(i=>{if(ok(i.dev,i.finish||p.t))ins.push({...i,later:i.status==='Failed'&&laterDp(p,i)})}));
+ const by=(l,s)=>l.filter(x=>x.status===s).length;
+ return{al,raised:al.length,res:al.filter(a=>!isOpen(a)).length,unres:al.filter(isOpen).length,c:c.length,cs:by(c,'Succeeded'),cf:by(c,'Failed'),cp:by(c,'Sent')+by(c,'Running'),cl:c.filter(x=>x.status==='Failed'&&laterCmd(x)).length,
+  i:ins.length,is:by(ins,'Succeeded'),if:by(ins,'Failed'),ip:ins.filter(busy).length,il:ins.filter(x=>x.later).length};
+}
+VIEWS.reports=()=>{
+ const f=ui.f.reports,from=f.period==='1'?12:6,t=count(from,f.site),rows=S.sites.filter(s=>!f.site||s.k===f.site).map(s=>[s,count(from,s.k)]);
+ const line=(a)=>a.filter(Boolean).join(' · '),cells=c=>[c.raised,c.res,c.unres,c.c,c.cs,c.cf,c.cp,c.i,c.is,c.if,c.ip].map(n=>`<td class="num">${n}</td>`).join('');
+ return`<div class="head"><h1>Reports</h1><span class="sec">${f.period==='1'?'Mar 12':'Mar 6 to Mar 12'}</span></div>
+ <div class="filters" style="position:relative">${period('reports',f.period)}${sel('reports.site','Site',siteOpts(),f.site)}<div style="position:relative"><button class="btn" data-act="pop" data-id="share" aria-expanded="${ui.pop==='share'}">${ic('link')}Share</button>
+ ${ui.pop==='share'?`<div class="pop" style="top:42px;left:0;width:280px"><dl class="info" style="padding:8px 8px 14px;gap:6px 12px;grid-template-columns:60px 1fr"><dt>Period</dt><dd>${f.period==='1'?'Today':'Last 7 days'}</dd><dt>Site</dt><dd>${f.site?esc(siteName(f.site)):'All sites'}</dd></dl><button class="btn" style="width:100%" data-act="copy">${ui.copied?ic('check')+'Link copied':'Copy link'}</button></div>`:''}</div></div>
+ <section class="mod tot"><div><h2>Alerts</h2><b class="n">${t.raised}</b>raised<p class="sec">${t.res} resolved · ${t.unres} unresolved</p></div><div><h2>Commands</h2><b class="n">${t.c}</b>sent<p class="sec">${line([t.cs+' succeeded',t.cf+' failed'+(t.cl?` (${t.cl} later succeeded)`:''),t.cp&&t.cp+' not finished'])}</p></div><div><h2>Installs</h2><b class="n">${t.i}</b>sent<p class="sec">${line([t.is+' succeeded',t.if+' failed'+(t.il?` (${t.il} later succeeded)`:''),t.ip&&t.ip+' not finished'])}</p></div></section>
+ <section class="mod gap"><div class="mh"><h2>Alerts per day</h2><span class="sec">by the day they were raised</span><span class="sp"></span><div class="legend"><span><i style="background:#7C8792"></i>Resolved</span><span><i style="background:#17212B"></i>Unresolved</span></div></div><div class="chart" data-bars="1"></div></section>
+ <section class="mod gap"><div class="mh"><h2>By site</h2></div><table><thead><tr><th rowspan="2" style="vertical-align:bottom">Site</th><th colspan="3" class="num">Alerts</th><th colspan="4" class="num">Commands</th><th colspan="4" class="num">Installs</th></tr><tr>${['Raised','Resolved','Unresolved','Sent','Succeeded','Failed','Not finished','Sent','Succeeded','Failed','Not finished'].map((h,i)=>`<th class="num"${i?'':' style="padding-left:12px"'}>${h}</th>`).join('')}</tr></thead><tbody>
+ ${rows.map(([s,c])=>`<tr><td class="nw">${esc(s.name)}</td>${cells(c)}</tr>`).join('')}${rows.length>1?`<tr style="font-weight:600"><td>All sites</td>${cells(t)}</tr>`:''}</tbody></table></section>`;
+};
+
+/* ---------- 9. settings ---------- */
+const POLICIES=[['Access and approval','Every role has the same menu and buttons. Nothing waits for approval.'],['Commands, time limit, retry','A command has no time limit. A failed command is sent again only when a person does it.'],
+ ['Status, urgency, late data','Device status comes from data only. Severity comes from the alert type. Late data is marked Delayed.'],['Staged rollout, stop, rollback','All selected devices are in one deployment. It cannot be stopped or rolled back.'],['Resolving and reopening','Anyone can resolve an alert that is in progress, with a note. A resolved alert cannot be reopened.']];
+function mkDraft(){ui.draft={roles:Object.fromEntries(S.people.map(p=>[p.n,p.role])),sites:Object.fromEntries(S.sites.map(s=>[s.k,s.name])),sev:{...S.sev}}}
+const dirty=()=>{const g=ui.draft;return!!g&&(S.people.some(p=>g.roles[p.n]!==p.role)||S.sites.some(x=>g.sites[x.k]!==x.name)||Object.keys(S.sev).some(t=>g.sev[t]!==S.sev[t]))};
+VIEWS.settings=()=>{
+ if(!ui.draft)mkDraft();const g=ui.draft;
+ return`<div class="fixt"><div class="head" style="margin:0"><h1>Settings</h1><span class="sp"></span><span class="savetxt" id="savetxt" role="status">${ui.saveMsg}</span><button class="btn pri" data-act="save">Save</button></div></div>
+ <div class="sbody" data-scroll="settings"><div class="setgrid"><div><section class="mod"><div class="mh"><h2>Roles</h2></div><table class="fix"><colgroup><col style="width:28%"><col><col style="width:168px"></colgroup><thead><tr><th>Person</th><th>Role</th><th>Access</th></tr></thead><tbody>${S.people.map((p,i)=>`<tr><td class="nw">${p.n}</td><td><select id="role${i}" aria-label="Role of ${p.n}" data-chg="draft.roles.${p.n}">${opts(ROLES.map(r=>[r,r]),g.roles[p.n])}</select></td><td>${TBC}</td></tr>`).join('')}</tbody></table></section>
+ <section class="mod gap"><div class="mh"><h2>Sites</h2></div><table class="fix"><colgroup><col style="width:50%"><col></colgroup><thead><tr><th>Name</th><th>Site contact</th></tr></thead><tbody>${S.sites.map(s=>`<tr><td><input type="text" id="site${s.k}" aria-label="Site name" value="${esc(g.sites[s.k])}" data-inp="draft.sites.${s.k}">${ui.errs['site'+s.k]?'<p class="err">Enter a site name.</p>':''}</td><td class="sec">${s.contact}</td></tr>`).join('')}</tbody></table></section></div>
+ <section class="mod"><div class="mh"><h2>Alert policy</h2><span class="sec">Applies to unresolved and new alerts only</span></div><table class="fix"><colgroup><col><col style="width:150px"><col style="width:168px"></colgroup><thead><tr><th>Alert type</th><th>Severity</th><th>Threshold</th></tr></thead><tbody>${Object.keys(S.sev).map((t,i)=>`<tr><td>${t}</td><td><select id="sev${i}" aria-label="Severity of ${t}" data-chg="draft.sev.${t}">${opts([['Urgent','Urgent'],['Watch','Watch']],g.sev[t])}</select></td><td>${TBC}</td></tr>`).join('')}</tbody></table></section></div>
+ <section class="mod gap"><div class="mh"><h2>Undecided policies</h2></div><table class="fix"><colgroup><col style="width:270px"><col><col style="width:168px"></colgroup><thead><tr><th>Policy</th><th>How the prototype works now</th><th>Decision</th></tr></thead><tbody>${POLICIES.map(([a,b])=>`<tr><td style="font-weight:600">${a}</td><td>${b}</td><td>${TBC}</td></tr>`).join('')}</tbody></table></section></div>`;
+};
+/* ---------- drawers ---------- */
+const SIM='Simulation. No real device is changed.';
+function drawer(){
+ const w=ui.drawer,b={alert:dAlert,command:dCommand,follow:dFollow}[w.type](w);
+ return`<aside class="drawer${ui.entered?'':' in'}" id="drawer" role="dialog" aria-label="${b.label}" tabindex="-1" data-scroll="drawer-${w.type}-${w.id||w.dev}">${b.html}</aside>`;
+}
+const dHead=(ttl,meta)=>`<div class="dh"><div><p class="ttl">${ttl}</p>${meta}</div><button class="ib" data-act="closeDrawer" aria-label="Close">${ic('close')}</button></div>`;
+function dAlert(w){
+ const a=A(w.id),d=D(a.dev);
+ if(!isOpen(a))return{label:a.type,html:dHead(a.type,`<div class="meta">${hB('Resolved')}<span class="sec">${a.id}</span>${dev(d.id)}</div>`)+`<section class="dsec"><h3>Note</h3><p>${esc(a.note)}</p></section>${hist(a)}<section class="dsec"><p>Reopening: ${TBC}</p></section>`};
+ const p=alertParts(a);
+ return{label:a.type,html:dHead(a.type,`<div class="meta">${sev(a.sev)}<span class="sec">${a.id} · ${ago(a.t)}</span>${hB(a.state)}</div>`)+`<section class="dsec"><div class="row" style="flex-wrap:wrap">${stB(d.status)}${dev(d.id)}</div><p class="sec" style="margin-top:6px">${esc(siteName(d.site))}, ${d.loc}</p></section><section class="dsec">${p.facts}</section>${p.owner}${p.act}${p.hist}`};
+}
+function fuForm(ref,id,cancel){
+ const k=ref+id,e=ui.errs['fu'+k];
+ return`<div class="stack"><label class="fld"><span>What to do</span><textarea id="fuw-${k}" data-inp="form.fuw${k}">${esc(ui.form['fuw'+k]||'')}</textarea></label><label class="fld"><span>Who</span>${sel('form.fup'+k,'Who',peopleOpts('Choose a person'),ui.form['fup'+k]||'')}</label>${e?`<p class="err">${e}</p>`:''}<div class="row"><button class="btn pri" data-act="saveFollow" data-id="${ref}" data-v="${id}">Add follow-up</button><button class="btn" data-act="${cancel}">Cancel</button></div></div>`;
+}
+function dFollow(w){
+ const r=recOf(w.id,w.dev),isC=w.id[0]==='C',st=r.status==='Installing';
+ return{label:'Add follow-up',html:dHead('Add follow-up',`<div class="meta">${dev(w.dev)}${stB(D(w.dev).status)}</div>`)+`<section class="dsec"><dl class="facts"><dt>${isC?'Command':'Install'}</dt><dd>${isC?COMMANDS[r.type].name:'Install '+P(w.id).ver} · ${lk(isC?'cmd':'dp',w.id)}</dd><dt>Result</dt><dd>${hB(r.status)}${st?` ${ago(r.start)}, no progress`:''}</dd>${r.reason?`<dt>Reason</dt><dd>${r.reason}</dd>`:''}<dt>Next step</dt><dd class="k">${st?'Check the device':nextFor(r.reason)}</dd></dl></section><section class="dsec">${fuForm(w.id,w.dev,'closeDrawer')}</section>`};
+}
+function dCommand(w){
+ const d=D(w.dev),a=openAlert(d.id),x=inDeploy(d.id),meta=`<div class="meta">${dev(d.id)}</div>`;
+ const foot=`<section class="dsec stack"><p>Approval scope: ${TBC}</p><p class="sec">${SIM}</p></section>`;
+ if(w.step==='record'){
+  const c=C(w.rec),end=c.status==='Failed'?'Failed':'Succeeded',at={Sent:0,Running:1,Succeeded:2,Failed:2}[c.status],later=c.status==='Failed'?laterCmd(c):null;
+  const steps=['Sent','Running',end].map((s,i)=>i<at?`<span class="st gray">${ic('check',14)}${s}</span>`:i===at?hB(s):`<span class="st next">${i===2?'Result':s}</span>`).join('<i></i>');
+  let res='';
+  if(c.status==='Succeeded')res=`<section class="dsec stack"><p>${c.type==='latest'?`Data time is now ${hm(c.t)}. Latest reading: ${reading(d)}.`:c.type==='restart'?'The device restarted.':'The self-test finished.'}</p><button class="btn" data-act="another">Send another command</button></section>`;
+  if(c.status==='Failed')res=`<section class="dsec stack"><dl class="facts"><dt>Reason</dt><dd class="k">${c.reason}</dd><dt>Next step</dt><dd>${nextFor(c.reason)}</dd>${c.fu?`<dt>Follow-up</dt><dd>${esc(c.fu.what)}<br><span class="sec">${c.fu.who}</span> ${hB(c.fu.state)}</dd>`:''}</dl>${later?`<p>${laterMark(later)}</p>`:''}
+   ${ui.form.fuOpen&&!c.fu?fuForm(c.id,c.dev,'fuClose'):`<div class="row"><button class="btn pri" data-act="again" data-id="${c.id}">Send again</button>${c.fu||later?'':`<button class="btn" data-act="fuOpen">Add follow-up</button>`}</div>`}</section>`;
+  return{label:'Remote command',html:dHead('Remote command',meta)+`<section class="dsec stack"><h3>${COMMANDS[c.type].name} <span class="sec" style="font-weight:400">${c.id}</span></h3>${c.retry?`<p>Retry of ${c.retry}</p>`:''}<div class="steps" role="status">${steps}</div><p class="sec">${c.by} · ${when(c.t)}</p></section>${res}<section class="dsec"><p class="sec">${SIM}</p></section>`};
+ }
+ if(w.step==='confirm'){
+  return{label:'What happens to this device',html:dHead('What happens to this device',meta)+`<section class="dsec stack"><h3>${COMMANDS[w.cmd].name}</h3><p>${COMMANDS[w.cmd].impact}</p>${cautions(d,w.cmd).map(t=>note(t)).join('')}${w.retry?`<p class="sec">Retry of ${w.retry}</p>`:''}<div class="row"><button class="btn ink" data-act="sendAnyway">Send anyway</button><button class="btn" data-act="cmdBack">Back</button></div></section>${foot}`};
+ }
+ return{label:'Remote command',html:dHead('Remote command',meta)+`<section class="dsec">${w.retry?`<p style="margin-bottom:10px">Retry of ${w.retry}</p>`:''}<div role="radiogroup" aria-label="Command">${Object.entries(COMMANDS).map(([k,c])=>`<label class="pick${w.cmd===k?' on':''}"><input type="radio" name="cmd" id="cmd-${k}" value="${k}" data-chg="cmd" ${w.cmd===k?'checked':''}><span><b>${c.name}</b><small>${c.impact}</small></span></label>`).join('')}</div></section>
+ <section class="dsec"><h3>Check before you send</h3><dl class="facts"><dt>Status</dt><dd>${stB(d.status)}</dd><dt>Data time</dt><dd>${dataTime(d)}</dd><dt>Open alert</dt><dd>${a?`${lk('alert',a.id)} ${a.type}`:'None'}</dd>${x?`<dt>Deployment</dt><dd>${lk('dp',x.dp)} ${hB(x.item.status)}</dd>`:''}</dl></section>
+ <section class="dsec stack"><p>Approval scope: ${TBC}</p><p class="sec">${SIM}</p><button class="btn pri" data-act="send" ${w.cmd?'':'disabled'}>Send command</button></section>`};
+}
+
+/* ---------- deployment modal ---------- */
+function defSel(m){m.sel={};S.devices.filter(d=>d.group===m.group&&!eligible(d,m.ver)).forEach(d=>{m.sel[d.id]=m.from?m.from.includes(d.id):d.status!=='Offline'&&d.status!=='Critical'})}
+const askLeave=()=>`<div class="veil"><div class="modal" id="modal" style="width:420px" role="alertdialog" aria-modal="true" aria-labelledby="askT" tabindex="-1"><div class="mhd"><div><p class="ttl" id="askT">You have unsaved changes</p><p class="sec">If you leave, they are not saved.</p></div></div><div class="ft"><span class="sp"></span><button class="btn" data-act="leave">Leave</button><button class="btn pri" data-act="closeModal">Stay</button></div></div></div>`;
+function modal(){
+ if(ui.modal.ask)return askLeave();
+ const m=ui.modal,l=S.devices.filter(d=>d.group===m.group),ch=l.filter(d=>m.sel[d.id]&&!eligible(d,m.ver)),out=l.filter(d=>!ch.includes(d));let bd='',ft='';
+ if(m.step===0){bd=`<div role="radiogroup" aria-label="Version">${GROUPS[m.group].avail.map((v,i)=>{const n=l.filter(d=>!eligible(d,v)).length;return`<label class="pick${m.ver===v?' on':''}"><input type="radio" name="ver" id="ver${i}" value="${v}" data-chg="ver" ${m.ver===v?'checked':''}><span><b>${v}${i?'':' · Latest'}</b><small>${n} of ${pl(l.length,'device')} can take it</small></span></label>`}).join('')}</div>`;
+  ft=`<button class="btn" data-act="closeModal">Cancel</button><button class="btn pri" data-act="step" data-v="1">Choose devices</button>`}
+ if(m.step===1){bd=`<table class="fix"><colgroup><col style="width:36px"><col style="width:246px"><col style="width:116px"><col style="width:132px"><col></colgroup><thead><tr><th><span class="sr">Select</span></th><th>Device</th><th>Status</th><th>Version</th><th>Caution</th></tr></thead><tbody>${l.map(d=>{const no=eligible(d,m.ver);return`<tr${no?' style="color:#55616D"':''}><td><input type="checkbox" id="pk-${d.id}" value="${d.id}" data-chg="pick" aria-label="${esc(d.name)} ${d.id}" ${no?'disabled':m.sel[d.id]?'checked':''} style="margin-top:2px"></td><td><label for="pk-${d.id}" class="nw"><b style="font-weight:500">${esc(d.name)}</b> <small style="display:inline">${d.id}</small></label></td><td>${stB(d.status)}</td><td class="nw">${no?d.fw:`${d.fw} → ${m.ver}`}</td><td>${no||cautions(d,'install').join('<br>')||'<span class="sec">None</span>'}</td></tr>`}).join('')}</tbody></table>`;
+  ft=`${ch.length?'':'<span class="sec">Choose at least one device</span>'}<button class="btn" data-act="step" data-v="0">Back</button><button class="btn pri" data-act="step" data-v="2" ${ch.length?'':'disabled'}>Review</button>`}
+ if(m.step===2){const why=d=>eligible(d,m.ver)||(d.status==='Critical'||d.status==='Offline'?d.status:'Not selected');
+  bd=`<div class="stack"><p style="font-weight:600">Each device stops sending readings while it installs.</p><table class="fix"><colgroup><col style="width:246px"><col style="width:116px"><col style="width:132px"><col></colgroup><thead><tr><th>Device</th><th>Status</th><th>Version</th><th>Caution</th></tr></thead><tbody>${ch.map(d=>`<tr><td class="nw"><b style="font-weight:500">${esc(d.name)}</b> <small style="display:inline">${d.id}</small></td><td>${stB(d.status)}</td><td class="nw">${d.fw} → ${m.ver}</td><td>${cautions(d,'install').join('<br>')||'<span class="sec">None</span>'}</td></tr>`).join('')}</tbody></table>
+  ${out.length?`<p>${out.length} left out: ${out.map(d=>`${esc(d.name)} (${why(d)})`).join(', ')}</p>`:''}<p>Stopping or rolling back is ${TBC}</p><p>Approval scope: ${TBC}</p><p class="sec">${SIM}</p></div>`;
+  ft=`<button class="btn" data-act="step" data-v="1">Back</button><button class="btn pri" data-act="deploy">Deploy to ${pl(ch.length,'device')}</button>`}
+ return`<div class="veil"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="New deployment" tabindex="-1"><div class="mhd"><div><p class="ttl">New deployment</p><p class="sec">${GROUPS[m.group].name}${m.src?` · failed devices from ${m.src}`:''}${m.step?` · ${m.ver}`:''}</p></div><button class="ib" data-act="closeModal" aria-label="Close">${ic('close')}</button></div><div class="wz">${['1 Version','2 Devices','3 Review'].map((s,i)=>`<span class="${m.step===i?'on':''}">${s}</span>`).join('')}</div><div class="bd" data-scroll="modal">${bd}</div><div class="ft"><span class="sp"></span>${ft}</div></div></div>`;
+}
+
+/* ---------- charts ---------- */
+function niceTicks(lo,hi,n){const raw=(hi-lo)/n,p=10**Math.floor(Math.log10(raw)),s=[1,2,5,10].map(x=>x*p).find(x=>x>=raw),a=Math.floor(lo/s)*s,b=Math.ceil(hi/s)*s,o=[];for(let v=a;v<=b+s/2;v+=s)o.push(+v.toFixed(4));return o}
+function series(d){
+ const st=NOW-360,end=dataT(d),al=S.alerts.find(a=>a.dev===d.id&&dayOf(a.t)===TODAY),amp={GW:1.1,ENV:.22,PWR:.16,CAM:.45}[d.group],sd=d.id.charCodeAt(d.id.length-1)+d.group.length*7;
+ const from=al?al.t-(d.dt-end):null,b=d.base==null?d.val:d.base,o=[];
+ for(let t=st;;t=Math.min(t+5,end)){const p=d.base==null||t<=from?0:(t-from)/(end-from),e=1-(1-p)**1.5;
+  o.push({t,v:t===end?d.val:b+(d.val-b)*e+amp*(Math.sin(t/17+sd)+.6*Math.sin(t/7.3+sd*2))});if(t>=end)break}
+ return{o,al,end};
+}
+function drawLine(el){
+ const d=D(el.dataset.line),g=GROUPS[d.group],{o,al,end}=series(d),W=Math.max(320,el.clientWidth-32),H=248,L=52,R=10,Tm=d.status==='Offline'?44:26,B=26,st=NOW-360;
+ const vs=o.map(p=>p.v),tk=niceTicks(Math.max(0,Math.min(...vs)-(d.group==='ENV'?2:3)),Math.max(...vs)+1,4),y0=tk[0],y1=tk[tk.length-1];
+ const x=t=>L+(t-st)/360*(W-L-R),y=v=>Tm+(1-(v-y0)/(y1-y0))*(H-Tm-B);let s='';
+ if(NOW-end>5)s+=`<rect x="${x(end)}" y="${Tm}" width="${x(NOW)-x(end)}" height="${H-Tm-B}" fill="#F5F6F7"/>`;
+ tk.forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E7EA"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+ for(let h=9;h<=14;h++)s+=`<text x="${x(T(12,h+':00'))}" y="${H-6}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`;
+ const lab=(t,yy,txt)=>{const X=x(t),r=X>W-170;return`<text x="${r?Math.min(X+4,W-R):X}" y="${yy}" text-anchor="${r?'end':'start'}" style="fill:#17212B">${txt}</text>`};
+ if(al)s+=`<line x1="${x(al.t)}" x2="${x(al.t)}" y1="${Tm-6}" y2="${H-B}" stroke="#17212B" stroke-dasharray="3 3"/>`+lab(al.t,14,`${al.id} raised ${hm(al.t)}`);
+ if(d.status==='Offline')s+=lab(d.off,33,'Offline since '+hm(d.off));
+ else if(!al&&NOW-end>5)s+=`<text x="${W-R}" y="14" text-anchor="end" style="fill:#17212B">No newer reading since ${hm(end)}</text>`;
+ s+=`<path d="M${o.map(p=>x(p.t).toFixed(1)+' '+y(p.v).toFixed(1)).join('L')}" fill="none" stroke="#17212B" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(end)}" cy="${y(d.val)}" r="4" fill="#17212B" stroke="#fff" stroke-width="2"/><g class="hv" style="display:none"><line y1="${Tm}" y2="${H-B}" stroke="#55616D"/><circle r="4" fill="#fff" stroke="#17212B" stroke-width="2"/></g>`;
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${g.metric} of ${esc(d.name)} from 08:30 to ${hm(end)}, last value ${reading(d)}">${s}</svg><div class="tip"></div>`;
+ const sv=el.firstChild,hv=sv.querySelector('.hv'),tip=el.lastChild;
+ sv.onmousemove=e=>{const r=sv.getBoundingClientRect(),t=st+((e.clientX-r.left)*W/r.width-L)/(W-L-R)*360,p=o.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a),X=x(p.t);
+  hv.style.display='';hv.children[0].setAttribute('x1',X);hv.children[0].setAttribute('x2',X);hv.children[1].setAttribute('cx',X);hv.children[1].setAttribute('cy',y(p.v));
+  tip.style.display='block';tip.textContent=hm(p.t)+' · '+fmtVal(d.group,p.v);tip.style.left=Math.min(X+26,W-tip.offsetWidth)+'px';tip.style.top=Math.max(0,y(p.v)-34)+'px'};
+ sv.onmouseleave=()=>{hv.style.display='none';tip.style.display='none'};
+}
+function drawBars(el){
+ const f=ui.f.reports,from=f.period==='1'?12:6,days=[];for(let i=from;i<=12;i++){const l=S.alerts.filter(a=>dayOf(a.t)===i&&(!f.site||D(a.dev).site===f.site));days.push({i,r:l.filter(a=>!isOpen(a)).length,u:l.filter(isOpen).length})}
+ const W=Math.max(320,el.clientWidth-32),H=216,L=32,R=8,Tm=22,B=26,mx=Math.max(4,...days.map(d=>d.r+d.u)),tk=niceTicks(0,mx,4).filter(v=>Number.isInteger(v)),top=tk[tk.length-1],y=v=>Tm+(1-v/top)*(H-Tm-B),bw=(W-L-R)/days.length,w=Math.min(64,bw*.5);let s='';
+ tk.forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'#E3E7EA':'#B4BCC4'}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+ days.forEach((d,n)=>{const X=L+bw*n+(bw-w)/2,c=X+w/2,t=d.r+d.u,two=d.r&&d.u;s+=`<g><title>Mar ${d.i}: ${d.r} resolved, ${d.u} unresolved</title>`;
+  if(d.r)s+=`<rect x="${X}" y="${y(d.r)}" width="${w}" height="${y(0)-y(d.r)}" fill="#7C8792"/>`;
+  if(d.u)s+=`<rect x="${X}" y="${y(t)}" width="${w}" height="${y(d.r)-y(t)-(two?2:0)}" fill="#17212B"/>`;
+  if(two)s+=(y(0)-y(d.r)>17?`<text x="${c}" y="${(y(0)+y(d.r))/2+5}" text-anchor="middle" style="fill:#17212B">${d.r}</text>`:'')+(y(d.r)-y(t)>17?`<text x="${c}" y="${(y(d.r)+y(t))/2+4}" text-anchor="middle" style="fill:#fff">${d.u}</text>`:'');
+  s+=`<text x="${c}" y="${y(t)-6}" text-anchor="middle" style="fill:#17212B;font-weight:600">${t}</text><text x="${c}" y="${H-6}" text-anchor="middle">Mar ${d.i}</text></g>`});
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Alerts per day, ${days.map(d=>`Mar ${d.i} ${d.r} resolved ${d.u} unresolved`).join(', ')}">${s}</svg>`;
+}
+const charts=()=>{document.querySelectorAll('[data-line]').forEach(drawLine);document.querySelectorAll('[data-bars]').forEach(drawBars)};
+
+/* ---------- render ---------- */
+const app=document.getElementById('app'),live=document.getElementById('live');let composing=false,pending=false;
+const fkey=e=>e&&e!==document.body?(e.id||(e.dataset&&e.dataset.act?[e.dataset.act,e.dataset.id,e.dataset.v].join('|'):null)):null;
+function render(){
+ if(composing){pending=true;return}
+ const ae=document.activeElement,k=fkey(ae),range=ae&&/^(text|search|textarea)$/.test(ae.type||'')?[ae.selectionStart,ae.selectionEnd]:null,sc={};
+ document.querySelectorAll('[data-scroll]').forEach(e=>sc[e.dataset.scroll]=e.scrollTop);
+ if(ui.scrollTo!=null){sc.main=ui.scrollTo;ui.scrollTo=null}
+ app.innerHTML=frame();charts();ui.entered=!!ui.drawer;
+ document.querySelectorAll('[data-scroll]').forEach(e=>{if(sc[e.dataset.scroll])e.scrollTop=sc[e.dataset.scroll]});
+ let t=null;
+ if(ui.focus){t=document.getElementById(ui.focus)||[...app.querySelectorAll('[data-act]')].find(e=>fkey(e)===ui.focus);ui.focus=null}
+ else if(k){t=document.getElementById(k)||[...app.querySelectorAll('[data-act]')].find(e=>fkey(e)===k);if(!t)t=document.getElementById(ui.modal?'modal':ui.drawer?'drawer':'')}
+ if(t){t.focus({preventScroll:true});if(range&&t.setSelectionRange)t.setSelectionRange(...range)}
+}
+const say=t=>{live.textContent=t};
+const after=(ms,fn)=>setTimeout(()=>{fn();render()},ms);
+
+/* ---------- store changes ---------- */
+const rec=(devs,text,ref,own=null)=>log(NOW,ui.me,devs,text,ref,own,++S.seq);
+function snapshot(){return{screen:ui.screen,params:ui.params,drawer:ui.drawer&&ui.drawer.type==='alert'?ui.drawer:null,f:JSON.parse(JSON.stringify(ui.f)),scroll:(document.getElementById('main')||{}).scrollTop||0}}
+function nav(screen,params={},push=true){
+ if(push)ui.stack.push(snapshot());else ui.stack=[];
+ ui.screen=screen;ui.params=params;ui.drawer=null;ui.modal=null;ui.pop=null;ui.entered=false;ui.scrollTo=0;ui.form.fuOpen=false;if(screen==='dp')ui.f.dp=fresh.dp();
+}
+function openDrawer(w){ui.returnTo=fkey(document.activeElement);ui.drawer=w;ui.entered=false;ui.focus='drawer';ui.form.fuOpen=false}
+function setAlert(a,text){a.hist.push({t:NOW,text});}
+function sendCmd(w){
+ const n=Math.max(...S.commands.map(c=>num(c.id)))+1,c={id:'CMD-'+String(n).padStart(2,'0'),dev:w.dev,type:w.cmd,t:NOW,by:ui.me,status:'Sent',reason:null,fu:null,retry:w.retry||null,seq:++S.seq},d=D(w.dev);
+ S.commands.push(c);w.step='record';w.rec=c.id;w.retry=null;ui.form.fuOpen=false;say(`${c.id} sent`);
+ after(1000,()=>{c.status='Running';
+  after(1600,()=>{c.seq=++S.seq;if(d.status==='Offline'){c.status='Failed';c.reason=R_CONN}else{c.status='Succeeded';if(c.type==='latest'){d.dt=NOW;d.delayed=false;d.fresh=true}}say(`${c.id} ${c.status}`)})});
+}
+function deploy(m){
+ const n=Math.max(...S.deployments.map(p=>num(p.id)))+1,ids=S.devices.filter(d=>d.group===m.group&&m.sel[d.id]&&!eligible(d,m.ver)).map(d=>d.id);
+ const p={id:'DP-'+String(n).padStart(2,'0'),group:m.group,ver:m.ver,by:ui.me,t:NOW,items:ids.map(id=>({...it(id,'Waiting',null,null),seq:++S.seq}))};
+ S.deployments.push(p);nav('dp',{id:p.id});say(`${p.id} sent`);
+ const run=i=>{const x=p.items[i];if(!x)return;after(i?500:1100,()=>{x.status='Installing';x.start=NOW;
+  after(1700,()=>{const d=D(x.dev);x.finish=NOW;x.seq=++S.seq;if(d.status==='Offline'){x.status='Failed';x.reason=R_CONN}else{x.status='Succeeded';d.fw=p.ver}say(`${d.name} ${x.status}`);run(i+1)})})};
+ run(0);
+}
+
+/* ---------- actions ---------- */
+const ACT={
+ menu(id){const s=id;nav(s,{},false);if(ui.f[s])ui.f[s]=fresh[s]();if(s==='settings'&&ui.saveMsg==='Saved')ui.saveMsg=''},
+ back(){const b=ui.stack.pop();if(!b){nav(ui.screen==='dp'?'firmware':'devices',{},false);return}Object.assign(ui,{screen:b.screen,params:b.params,drawer:b.drawer,f:b.f,modal:null,pop:null,scrollTo:b.scroll,entered:false})},
+ device(id){if(ui.screen==='device'&&ui.params.id===id){ui.drawer=null;return}nav('device',{id})},
+ dp(id){if(ui.screen==='dp'&&ui.params.id===id){ui.drawer=null;return}nav('dp',{id})},
+ alert(id){const a=A(id);if(ui.screen!=='alerts'){nav('alerts');ui.f.alerts=fresh.alerts();if(!isOpen(a))ui.f.alerts.tab='Resolved'}openDrawer({type:'alert',id})},
+ cmd(id){const c=C(id);if(!(ui.screen==='device'&&ui.params.id===c.dev))nav('device',{id:c.dev});openDrawer({type:'command',dev:c.dev,step:'record',rec:id})},
+ remote(id){const run=S.commands.find(c=>c.dev===id&&(c.status==='Sent'||c.status==='Running'));openDrawer(run?{type:'command',dev:id,step:'record',rec:run.id}:{type:'command',dev:id,step:'form',cmd:null})},
+ devf(id,v){nav('devices');ui.f.devices={...fresh.devices(),site:id||'',status:v||''}},
+ nofu(){nav('activity');ui.f.activity={...fresh.activity(),nofu:true}},
+ openfu(){nav('activity');ui.f.activity={...fresh.activity(),openfu:true}},
+ closeDrawer(){ui.drawer=null;ui.focus=ui.returnTo},closeModal(){ui.modal=null;ui.focus=ui.returnTo},
+ pop(id){ui.pop=ui.pop===id?null:id;ui.copied=false},
+ role(r){const p=personFor(r);if(!p)return;ui.me=p.n;ui.preview=null;for(const k in fresh)ui.f[k]=fresh[k]();nav(r===ROLES[0]?'dashboard':r===ROLES[1]?'alerts':'activity',{},false);if(r===ROLES[1])ui.f.alerts.mine=true;say(`Now acting as ${p.n}`)},
+ preview(id){ui.preview=ui.preview===id?null:id;ui.pop=null;ui.modal=null;if(blocked())ui.drawer=null},
+ retry(){ui.preview=null},
+ clear(id){ui.f[id]=fresh[id]()},
+ tab(id){ui.f.alerts.tab=id;ui.scrollTo=0},mine(){ui.f.alerts.mine=!ui.f.alerts.mine},
+ assign(id){const a=A(id),v=ui.form['own'+id];if(!v)return;const ch=a.state!=='Unassigned';a.owner=v;a.state='Assigned';ui.form['own'+id]='';ui.form['chg'+id]=false;setAlert(a,`${ch?'Owner changed':'Assigned'} to ${v} by ${ui.me}`);rec([a.dev],`${ch?'Owner changed':'Assigned'} to ${v}`,{k:'alert',id})},
+ chgOn(id){ui.form['chg'+id]=true;ui.form['own'+id]='';ui.focus='s-form-own'+id.replace(/\W/g,'-')},chgOff(id){ui.form['chg'+id]=false},
+ start(id){const a=A(id);a.state='In progress';setAlert(a,'Work started by '+ui.me);rec([a.dev],'Work started',{k:'alert',id})},
+ resolve(id){const a=A(id),n=(ui.form['note'+id]||'').trim();ui.errs['note'+id]=!n;if(!n){ui.focus='note-'+id;return}a.state='Resolved';a.note=n;a.resolvedAt=NOW;a.rseq=++S.seq;ui.form['chg'+id]=false;setAlert(a,`Resolved by ${ui.me}: ${n}`);rec([a.dev],'Resolved: '+n,{k:'alert',id});say(id+' resolved')},
+ send(){const w=ui.drawer;if(!w.cmd)return;if(cautions(D(w.dev),w.cmd).length)w.step='confirm';else sendCmd(w);ui.focus='drawer'},
+ sendAnyway(){sendCmd(ui.drawer);ui.focus='drawer'},cmdBack(){ui.drawer.step='form'},
+ another(){Object.assign(ui.drawer,{step:'form',cmd:null,rec:null,retry:null})},
+ again(id){const c=C(id);Object.assign(ui.drawer,{step:'form',cmd:c.type,rec:null,retry:id});ui.focus='drawer'},
+ fuOpen(){ui.form.fuOpen=true;ui.focus='fuw-'+ui.drawer.rec+ui.drawer.dev},fuClose(){ui.form.fuOpen=false},
+ follow(id,v){openDrawer({type:'follow',id,dev:v})},
+ saveFollow(id,v){const k=id+v,what=(ui.form['fuw'+k]||'').trim(),who=ui.form['fup'+k];ui.errs['fu'+k]=!what?'Write what to do.':!who?'Choose who does it.':'';if(ui.errs['fu'+k])return;
+  const fu=recOf(id,v).fu={what,who,by:ui.me,t:NOW,state:'Open'};rec([v],`Follow-up added: ${what} (${who})`,{k:id[0]==='C'?'cmd':'dp',id},fu);ui.form.fuOpen=false;if(ui.drawer.type==='follow')ui.drawer=null;say('Follow-up added')},
+ fuDone(id,v){const fu=recOf(id,v).fu;fu.state='Done';rec([v],`Follow-up done: ${fu.what} (${fu.who})`,{k:id[0]==='C'?'cmd':'dp',id});say('Follow-up done')},
+ newdp(id){ui.returnTo=fkey(document.activeElement);const m={group:id,ver:GROUPS[id].avail[0],step:0,sel:{},from:null,src:null};defSel(m);ui.modal=m;ui.focus='modal'},
+ redp(id){ui.returnTo=fkey(document.activeElement);const p=P(id),m={group:p.group,ver:p.ver,step:1,sel:{},src:id,from:p.items.filter(i=>i.status==='Failed').map(i=>i.dev)};defSel(m);ui.modal=m;ui.focus='modal'},
+ step(_,v){ui.modal.step=+v;ui.focus='modal'},deploy(){deploy(ui.modal)},
+ failedOnly(){ui.f.dp.failed=!ui.f.dp.failed},
+ period(id,v){ui.f[id].period=v;if(id==='activity')ui.f.activity.page=0;ui.copied=false},nofuT(){const f=ui.f.activity;f.nofu=!f.nofu;f.openfu=false;f.page=0},openfuT(){const f=ui.f.activity;f.openfu=!f.openfu;f.nofu=false;f.page=0},page(_,v){ui.f.activity.page+=+v;ui.scrollTo=0},
+ copy(){const f=ui.f.reports,u=location.href.split('#')[0]+`#reports?period=${f.period==='1'?'today':'7d'}&site=${f.site||'all'}`;
+  const old=()=>{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).catch(old);else old();ui.copied=true;say('Link copied')},
+ leave(){const q=ui.modal.ask;ui.modal=null;ui.draft=null;ui.saveMsg='';ui.errs={};ACT[q.act](q.id,q.v)},
+ save(){const g=ui.draft;let bad=false;S.sites.forEach(s=>{const e=!g.sites[s.k].trim();ui.errs['site'+s.k]=e;bad=bad||e});if(bad){ui.saveMsg='Unsaved changes';return}
+  S.people.forEach(p=>{const r=g.roles[p.n];if(r!==p.role){rec([],`Role of ${p.n}: ${p.role} → ${r}`,null);p.role=r}});
+  S.sites.forEach(s=>{const n=g.sites[s.k].trim();if(n!==s.name){rec(S.devices.filter(d=>d.site===s.k).map(d=>d.id),`Site renamed: ${s.name} → ${n}`,null);s.name=n}});
+  Object.keys(S.sev).forEach(t=>{const v=g.sev[t];if(v!==S.sev[t]){const l=S.alerts.filter(a=>a.type===t&&isOpen(a));l.forEach(a=>{a.sev=v;setAlert(a,`Severity changed to ${v} by ${ui.me}`)});rec(l.map(a=>a.dev),`Severity of ${t}: ${S.sev[t]} → ${v}`,null);S.sev[t]=v}});
+  mkDraft();ui.saveMsg='Saved'}
+};
+function setPath(p,v){const [a,b,...r]=p.split('.');if(a==='form')ui.form[b]=v;else if(a==='draft'){ui.draft[b][r.join('.')]=v;ui.saveMsg=dirty()?'Unsaved changes':''}else{ui.f[a][b]=v;if(a==='activity')ui.f.activity.page=0;ui.copied=false}}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');
+ if(!el){if(ui.pop&&!e.target.closest('.pop')){ui.pop=null;render()}return}
+ if(el.disabled||e.target.closest('select,input,textarea,label')&&!e.target.closest('button'))return;
+ if(ui.pop&&el.dataset.act!=='pop'&&el.dataset.act!=='copy'&&!(el.dataset.act==='period'))ui.pop=null;
+ const {act,id,v}=el.dataset;
+ if(ui.screen==='settings'&&(act==='role'||(act==='menu'&&id!=='settings'))&&dirty()){ui.returnTo=fkey(el);ui.modal={ask:{act,id,v}};ui.focus='modal';render();return}
+ ACT[act](id,v);render();
+});
+document.addEventListener('change',e=>{
+ const k=e.target.dataset&&e.target.dataset.chg;if(!k)return;const v=e.target.value;
+ if(k==='cmd')ui.drawer.cmd=v;else if(k==='ver'){ui.modal.ver=v;defSel(ui.modal)}else if(k==='pick')ui.modal.sel[v]=e.target.checked;else setPath(k,v);render();
+});
+document.addEventListener('input',e=>{
+ const k=e.target.dataset&&e.target.dataset.inp;if(!k)return;setPath(k,e.target.value);
+ if(k.startsWith('draft')){const t=document.getElementById('savetxt');if(t)t.textContent=ui.saveMsg}
+ else if(k==='devices.q'&&!e.isComposing)render();
+});
+document.addEventListener('compositionstart',()=>{composing=true});
+document.addEventListener('compositionend',()=>{composing=false;if(pending||ui.screen==='devices'){pending=false;setTimeout(render)}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!composing){if(ui.pop)ui.pop=null;else if(ui.modal)ACT.closeModal();else if(ui.drawer)ACT.closeDrawer();else return;render()}
+ if(e.key==='Tab'&&ui.modal){const l=[...document.querySelectorAll('#modal button:not(:disabled),#modal input:not(:disabled)')],a=document.activeElement,f=l[0],z=l[l.length-1];
+  if(e.shiftKey&&(a===f||a.id==='modal')){e.preventDefault();z.focus()}else if(!e.shiftKey&&a===z){e.preventDefault();f.focus()}}
+});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(charts,80)});
+const hash=/^#reports\?period=(today|7d)&site=(all|[ABCD])$/.exec(location.hash);
+if(hash){ui.screen='reports';ui.f.reports={period:hash[1]==='today'?'1':'7',site:hash[2]==='all'?'':hash[2]}}
+render();
+</script>
+</body>
+</html>
